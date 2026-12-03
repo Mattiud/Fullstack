@@ -28,11 +28,15 @@ import Icono from '../../components/Icono';
 const Busqueda = styled(Entrada)`
   width: 210px;
   max-width: 100%;
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    width: 100%;
+  }
 `;
 
 const Paneles = styled.div`
   display: grid;
-  gap: 20px;
+  gap: ${({ theme }) => theme.espacio[6]};
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   margin-top: 6px;
 `;
@@ -135,8 +139,8 @@ export default function Usuarios() {
         {cargando ? (
           <Cargando role="status">Cargando usuarios…</Cargando>
         ) : (
-          <ContenedorTabla>
-            <Tabla>
+          <ContenedorTabla $tarjeta $apilable>
+            <Tabla $apilable>
               <thead>
                 <tr>
                   <th scope="col">Usuario</th>

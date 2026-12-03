@@ -15,6 +15,7 @@ import { PERMISOS } from '../../constants/auth';
 import {
   ESTADOS_DIAGNOSTICO,
   NOMBRES_ESTADOS_DIAGNOSTICO,
+  TONOS_ESTADO_DIAGNOSTICO,
   etiquetaVersion,
 } from '../../constants/diagnosticos';
 import { formatearDia, formatearFecha } from '../../utils/formato';
@@ -41,26 +42,16 @@ import {
 // Detalle de un diagnóstico con sus versiones anteriores, que se consultan en modo de
 // solo lectura (?version=n).
 
-const Migas = styled.nav`
-  padding: 12px 20px 0;
-  color: #777777;
-  font-size: 14px;
-
-  a {
-    color: inherit;
-  }
-`;
-
 const AvisoVersion = styled.div`
   padding: 9px 12px;
-  border-radius: 4px;
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border-radius: ${({ theme }) => theme.radioControl};
+  border: 1px solid ${({ theme }) => theme.colores.bordeTarjeta};
   background: ${({ theme }) => theme.colores.lateral};
 `;
 
 const Columnas = styled.div`
   display: grid;
-  gap: 18px;
+  gap: ${({ theme }) => theme.espacio[6]};
   grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
   align-items: start;
 
@@ -82,8 +73,8 @@ const Datos = styled.dl`
   gap: 14px 20px;
 
   dt {
-    color: #777777;
-    font-size: 13.5px;
+    color: ${({ theme }) => theme.colores.textoSuave};
+    font-size: ${({ theme }) => theme.texto.sm};
   }
 
   dd {
@@ -113,8 +104,8 @@ const Versiones = styled.ol`
 `;
 
 const Detalle = styled.span`
-  color: #777777;
-  font-size: 13.5px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 function Dato({ etiqueta, children }) {
@@ -211,26 +202,36 @@ export default function DetalleDiagnostico() {
 
   return (
     <>
-      <Migas aria-label="Ruta">
-        <Link to="/menores">Menores</Link> ›{' '}
-        <Link to={`/menores/${menorId}?pestana=diagnosticos`}>
-          {diagnostico.menor.nombre}
-        </Link>{' '}
-        › Diagnóstico
-      </Migas>
       <EncabezadoPagina
+        migas={
+          <>
+            <Link to="/menores">Menores</Link> ›{' '}
+            <Link to={`/menores/${menorId}?pestana=diagnosticos`}>
+              {diagnostico.menor.nombre}
+            </Link>{' '}
+            › Diagnóstico
+          </>
+        }
         titulo={`${mostrado.tipo || 'Diagnóstico sin tipo'} — ${diagnostico.menor.nombre}`}
+        complemento={
+          <Chips>
+            <Chip
+              $tono={
+                anterior
+                  ? 'neutro'
+                  : TONOS_ESTADO_DIAGNOSTICO[diagnostico.estado]
+              }
+            >
+              {anterior
+                ? 'Versión anterior'
+                : NOMBRES_ESTADOS_DIAGNOSTICO[diagnostico.estado]}
+            </Chip>
+            <Chip>
+              {anterior ? `v${anterior.version}` : etiquetaVersion(diagnostico)}
+            </Chip>
+          </Chips>
+        }
       >
-        <Chips>
-          <Chip>
-            {anterior
-              ? 'Versión anterior'
-              : NOMBRES_ESTADOS_DIAGNOSTICO[diagnostico.estado]}
-          </Chip>
-          <Chip>
-            {anterior ? `v${anterior.version}` : etiquetaVersion(diagnostico)}
-          </Chip>
-        </Chips>
         {puedeEditar && (
           <Boton
             type="button"

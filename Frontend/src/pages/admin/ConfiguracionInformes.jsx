@@ -63,7 +63,7 @@ const VisorPdf = lazy(() => import('../../components/documentos/VisorPdf'));
 const Columnas = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
-  gap: 18px;
+  gap: ${({ theme }) => theme.espacio[6]};
   align-items: start;
 
   @media (max-width: ${({ theme }) => theme.movil}) {
@@ -73,13 +73,17 @@ const Columnas = styled.div`
 
 const ColumnaFormulario = styled.div`
   display: grid;
-  gap: 18px;
+  gap: ${({ theme }) => theme.espacio[6]};
   min-width: 0;
 `;
 
 const ColumnaVistaPrevia = styled.div`
   position: sticky;
   top: 16px;
+
+  @media (max-width: ${({ theme }) => theme.tabletVertical}) {
+    top: 72px;
+  }
   min-width: 0;
 
   @media (max-width: ${({ theme }) => theme.movil}) {
@@ -109,7 +113,7 @@ const MarcoLogo = styled.div`
   width: 170px;
   height: 64px;
   flex: none;
-  border: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
   background: ${({ theme }) => theme.colores.superficieSuave};
   display: flex;
@@ -152,7 +156,7 @@ const AvisoModal = styled(TextoAyuda)`
 const MarcoPdf = styled.div`
   height: min(70vh, 640px);
   overflow: auto;
-  background: #f5e6ec;
+  background: ${({ theme }) => theme.colores.superficieSuave};
   padding: 12px;
   border-radius: ${({ theme }) => theme.radio};
 `;

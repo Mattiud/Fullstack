@@ -11,7 +11,8 @@ const MAXIMO_POR_DIA = 3;
 
 const Contenedor = styled.div`
   overflow-x: auto;
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  box-shadow: ${({ theme }) => theme.sombraPanel};
   border-radius: ${({ theme }) => theme.radio};
   background: ${({ theme }) => theme.colores.superficie};
 `;
@@ -23,10 +24,13 @@ const Grilla = styled.div`
 `;
 
 const Encabezado = styled.div`
-  padding: 9px;
+  padding: 10px 9px;
   text-align: center;
-  font-weight: 700;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  color: ${({ theme }) => theme.colores.textoSuave};
+  background: ${({ theme }) => theme.colores.superficieSuave};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
 `;
 
 const Celda = styled.div`
@@ -35,8 +39,8 @@ const Celda = styled.div`
   display: grid;
   gap: 4px;
   align-content: start;
-  border-left: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
-  border-bottom: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-left: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   background: ${({ theme, $hoy, $otroMes }) =>
     $hoy
       ? theme.colores.lateral
@@ -50,7 +54,7 @@ const Celda = styled.div`
 `;
 
 const Numero = styled.span`
-  font-size: 13px;
+  font-size: ${({ theme }) => theme.texto.sm};
   font-weight: ${({ $hoy }) => ($hoy ? 700 : 400)};
   color: ${({ theme, $otroMes, $hoy }) =>
     $hoy
@@ -62,9 +66,9 @@ const Numero = styled.span`
 
 // Más compacto que BotonEnlace para no agrandar la celda del día.
 const Mas = styled(BotonEnlace)`
-  min-height: 22px;
-  padding: 1px 3px;
-  font-size: 12.5px;
+  min-height: 24px;
+  padding: 2px 4px;
+  font-size: ${({ theme }) => theme.texto.xs};
   justify-self: start;
 `;
 

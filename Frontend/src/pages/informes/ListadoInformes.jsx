@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { listarInformes } from '../../api/informes';
 import { mensajeDeError } from '../../api/client';
-import { estadoInforme } from '../../constants/informes';
+import { estadoInforme, tonoEstadoInforme } from '../../constants/informes';
 import { formatearDia, formatearFecha } from '../../utils/formato';
 import EncabezadoPagina, {
   CuerpoPagina,
@@ -15,6 +15,7 @@ import {
   Cargando,
   Chip,
   ContenedorTabla,
+  EnlaceAccion,
   Tabla,
   TextoAyuda,
 } from '../../components/ui';
@@ -33,7 +34,7 @@ const Pie = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #777777;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Paginas = styled.div`
@@ -95,8 +96,8 @@ export default function ListadoInformes() {
         )}
         {resultado?.informes.length > 0 && (
           <>
-            <ContenedorTabla>
-              <Tabla>
+            <ContenedorTabla $tarjeta $apilable>
+              <Tabla $apilable>
                 <thead>
                   <tr>
                     <th scope="col">Menor</th>
@@ -112,26 +113,35 @@ export default function ListadoInformes() {
                 <tbody>
                   {resultado.informes.map((informe) => (
                     <tr key={informe._id}>
-                      <td>
+                      <td data-label="Menor">
                         <EnlaceMenor
                           to={`/menores/${informe.menor._id}?pestana=informes`}
                         >
                           {informe.menor.nombre}
                         </EnlaceMenor>
                       </td>
-                      <td>{formatearDia(informe.fechaInforme)}</td>
-                      <td>
-                        <Chip>{estadoInforme(informe)}</Chip>
+                      <td data-label="Fecha del informe">
+                        {formatearDia(informe.fechaInforme)}
                       </td>
-                      <td>{formatearFecha(informe.contenidoActualizadoEn)}</td>
-                      <td>{informe.creadoPor?.nombre ?? '—'}</td>
-                      <td>
-                        <Link
+                      <td data-label="Estado">
+                        <Chip $tono={tonoEstadoInforme(informe)}>
+                          {estadoInforme(informe)}
+                        </Chip>
+                      </td>
+                      <td data-label="Última modificación">
+                        {formatearFecha(informe.contenidoActualizadoEn)}
+                      </td>
+                      <td data-label="Profesional">
+                        {informe.creadoPor?.nombre ?? '—'}
+                      </td>
+                      <td data-label="">
+                        <EnlaceAccion
                           to={`/menores/${informe.menor._id}/informes/${informe._id}`}
                           aria-label={`Abrir informe de ${informe.menor.nombre} del ${formatearDia(informe.fechaInforme)}`}
                         >
+                          <Icono nombre="pdf" />
                           Abrir
-                        </Link>
+                        </EnlaceAccion>
                       </td>
                     </tr>
                   ))}

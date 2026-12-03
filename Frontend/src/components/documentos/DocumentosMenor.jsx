@@ -42,20 +42,25 @@ const Acciones = styled.div`
 const Fondo = styled.div`
   position: fixed;
   inset: 0;
-  background: rgba(43, 35, 40, 0.45);
+  background: ${({ theme }) => theme.overlay};
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  z-index: 10;
+  padding: ${({ theme }) => theme.espacio[4]};
+  z-index: 45;
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => theme.espacio[2]};
+  }
 `;
 
 const Dialogo = styled.div`
   width: min(1100px, 100%);
   height: min(90vh, 100%);
   background: ${({ theme }) => theme.colores.superficie};
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-  border-radius: 6px;
+  border-radius: ${({ theme }) => theme.radio};
+  box-shadow: ${({ theme }) => theme.sombraElevada};
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -67,28 +72,59 @@ const Dialogo = styled.div`
   }
 `;
 
-// Visor ampliado. Escape lo cierra y el foco vuelve al botón de cierre al abrirlo.
+// Visor ampliado, sobre toda la página (también sobre la barra superior en
+// celular). Al abrirse enfoca "Cerrar" y bloquea el desplazamiento de la página;
+// el foco queda dentro (Tab recorre solo sus botones), Escape lo cierra y al
+// cerrarse el foco vuelve al elemento que lo abrió.
 function VisorAmpliado({ menorId, documento, onDescargar, onCerrar }) {
   const cerrarRef = useRef(null);
+  const dialogoRef = useRef(null);
   const onCerrarRef = useRef(onCerrar);
   onCerrarRef.current = onCerrar;
 
   useEffect(() => {
+    const anterior = document.activeElement;
+    const desplazamiento = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     cerrarRef.current?.focus();
     const alPresionar = (evento) => {
       if (evento.key === 'Escape') onCerrarRef.current();
     };
     window.addEventListener('keydown', alPresionar);
-    return () => window.removeEventListener('keydown', alPresionar);
+    return () => {
+      window.removeEventListener('keydown', alPresionar);
+      document.body.style.overflow = desplazamiento;
+      if (anterior instanceof HTMLElement && anterior.isConnected)
+        anterior.focus();
+    };
   }, []);
+
+  function handleKeyDown(evento) {
+    if (evento.key !== 'Tab') return;
+    const enfocables = [
+      ...dialogoRef.current.querySelectorAll('button:not(:disabled), a[href]'),
+    ];
+    if (enfocables.length === 0) return;
+    const primero = enfocables[0];
+    const ultimo = enfocables[enfocables.length - 1];
+    if (evento.shiftKey && document.activeElement === primero) {
+      evento.preventDefault();
+      ultimo.focus();
+    } else if (!evento.shiftKey && document.activeElement === ultimo) {
+      evento.preventDefault();
+      primero.focus();
+    }
+  }
 
   return (
     <Fondo onClick={onCerrar}>
       <Dialogo
+        ref={dialogoRef}
         role="dialog"
         aria-modal="true"
         aria-label={`Visor ampliado: ${documento.nombreOriginal}`}
         onClick={(evento) => evento.stopPropagation()}
+        onKeyDown={handleKeyDown}
       >
         <EncabezadoPanel>
           <strong>{documento.nombreOriginal}</strong>
@@ -210,7 +246,7 @@ export default function DocumentosMenor({
               </TextoAyuda>
             ) : (
               <ContenedorTabla>
-                <Tabla>
+                <Tabla $apilable>
                   <thead>
                     <tr>
                       <th scope="col">Documento</th>
@@ -225,18 +261,22 @@ export default function DocumentosMenor({
                   <tbody>
                     {documentos.map((documento) => (
                       <tr key={documento._id}>
-                        <td>{documento.nombreOriginal}</td>
-                        <td>
+                        <td data-label="Documento">
+                          {documento.nombreOriginal}
+                        </td>
+                        <td data-label="Tipo">
                           <Chip>{documento.tipo.toUpperCase()}</Chip>
                         </td>
-                        <td>{formatearTamano(documento.tamano)}</td>
-                        <td>
+                        <td data-label="Tamaño">
+                          {formatearTamano(documento.tamano)}
+                        </td>
+                        <td data-label="Cargado">
                           {formatearFecha(documento.createdAt)}
                           <TextoAyuda as="div">
                             {documento.subidoPor?.nombre}
                           </TextoAyuda>
                         </td>
-                        <td>
+                        <td data-label="">
                           <GrupoAcciones>
                             <BotonAccion
                               type="button"

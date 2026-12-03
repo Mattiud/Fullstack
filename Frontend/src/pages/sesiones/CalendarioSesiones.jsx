@@ -46,7 +46,7 @@ const Barra = styled.div`
 
 const Periodo = styled.h2`
   margin: 0;
-  font-size: 19px;
+  font-size: ${({ theme }) => theme.texto.lg};
   font-weight: 700;
   min-width: 220px;
   text-align: center;
@@ -169,7 +169,7 @@ export default function CalendarioSesiones() {
         {puedePlanificar && (
           <Boton type="button" onClick={() => navigate('/sesiones/nueva')}>
             <Icono nombre="agregar" />
-            Sesión
+            Nueva sesión
           </Boton>
         )}
       </EncabezadoPagina>

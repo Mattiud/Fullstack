@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import {
   NOMBRES_ESTADOS_DIAGNOSTICO,
+  TONOS_ESTADO_DIAGNOSTICO,
   etiquetaVersion,
 } from '../../constants/diagnosticos';
 import { formatearDia, formatearFecha } from '../../utils/formato';
@@ -14,6 +14,7 @@ import {
   ContenedorTabla,
   CuerpoPanel,
   EncabezadoPanel,
+  EnlaceAccion,
   Panel,
   Tabla,
   TextoAyuda,
@@ -23,8 +24,8 @@ import Icono from '../Icono';
 
 const Autor = styled.span`
   display: block;
-  color: #777777;
-  font-size: 13.5px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 // Pestaña "Diagnósticos" de la ficha del menor.
@@ -54,7 +55,7 @@ export default function DiagnosticosMenor({
           </TextoAyuda>
         ) : (
           <ContenedorTabla>
-            <Tabla>
+            <Tabla $apilable>
               <thead>
                 <tr>
                   <th scope="col">Tipo</th>
@@ -70,27 +71,32 @@ export default function DiagnosticosMenor({
               <tbody>
                 {diagnosticos.map((diagnostico) => (
                   <tr key={diagnostico._id}>
-                    <td>
+                    <td data-label="Tipo">
                       <TipoDiagnostico diagnostico={diagnostico} />
                     </td>
-                    <td>{formatearDia(diagnostico.fechaEvaluacion)}</td>
-                    <td>
-                      <Chip>
+                    <td data-label="Fecha de evaluación">
+                      {formatearDia(diagnostico.fechaEvaluacion)}
+                    </td>
+                    <td data-label="Estado">
+                      <Chip
+                        $tono={TONOS_ESTADO_DIAGNOSTICO[diagnostico.estado]}
+                      >
                         {NOMBRES_ESTADOS_DIAGNOSTICO[diagnostico.estado]}
                       </Chip>
                     </td>
-                    <td>{etiquetaVersion(diagnostico)}</td>
-                    <td>
+                    <td data-label="Versión">{etiquetaVersion(diagnostico)}</td>
+                    <td data-label="Última modificación">
                       {formatearFecha(diagnostico.updatedAt)}
                       <Autor>{diagnostico.actualizadoPor?.nombre}</Autor>
                     </td>
-                    <td>
-                      <Link
+                    <td data-label="">
+                      <EnlaceAccion
                         to={`/menores/${menor._id}/diagnosticos/${diagnostico._id}`}
                         aria-label={`Ver diagnóstico ${diagnostico.tipo || 'sin tipo'}`}
                       >
+                        <Icono nombre="ver" />
                         Ver
-                      </Link>
+                      </EnlaceAccion>
                     </td>
                   </tr>
                 ))}

@@ -24,15 +24,16 @@ import Icono from '../Icono';
 
 const Lista = styled.div`
   display: grid;
-  gap: 16px;
+  gap: ${({ theme }) => theme.espacio[4]};
 `;
 
 const TarjetaTabla = styled.section`
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
-  padding: 12px;
+  padding: ${({ theme }) => theme.espacio[4]};
   display: grid;
-  gap: 12px;
+  gap: ${({ theme }) => theme.espacio[4]};
+  background: ${({ theme }) => theme.colores.superficie};
 `;
 
 const Cabecera = styled.div`
@@ -44,7 +45,8 @@ const Cabecera = styled.div`
 
   h3 {
     margin: 0;
-    font-size: 15px;
+    font-size: ${({ theme }) => theme.texto.base};
+    font-weight: ${({ theme }) => theme.peso.semi};
   }
 `;
 
@@ -66,7 +68,15 @@ const Grilla = styled.table`
   }
 
   th {
-    background: ${({ theme }) => theme.colores.lateral};
+    background: ${({ theme }) => theme.colores.superficieSuave};
+  }
+
+  th:first-child {
+    border-top-left-radius: ${({ theme }) => theme.radioControl};
+  }
+
+  th:last-child {
+    border-top-right-radius: ${({ theme }) => theme.radioControl};
   }
 
   input {
@@ -380,6 +390,7 @@ export default function EditorTablas({ tablas, onChange, error }) {
       <Acciones>
         <BotonPequeno
           type="button"
+          $variante="secundario"
           disabled={tablas.length >= L.tablas}
           onClick={() => onChange([...tablas, tablaNueva()])}
         >

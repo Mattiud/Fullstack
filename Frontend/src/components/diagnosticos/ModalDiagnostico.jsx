@@ -35,6 +35,8 @@ import {
   ErrorCampo,
   Etiqueta,
   Formulario,
+  GrillaCampos,
+  PieFormulario,
   Selector,
 } from '../ui';
 
@@ -42,11 +44,7 @@ import {
 // incompleto; al guardarlo como diagnóstico queda vigente y cada edición posterior
 // crea una versión nueva en el servidor.
 
-const Columnas = styled.div`
-  display: grid;
-  gap: 15px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-`;
+const Columnas = GrillaCampos;
 
 const Areas = styled.div`
   display: flex;
@@ -65,12 +63,7 @@ const OtraArea = styled.div`
   }
 `;
 
-const Botones = styled.div`
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-`;
+const Botones = PieFormulario;
 
 const MENSAJE_OBLIGATORIOS =
   'Debes completar los campos obligatorios (*) antes de guardar.';
@@ -541,7 +534,7 @@ export default function ModalDiagnostico({
           )}
         </Campo>
 
-        {aviso && <Alerta role="alert">✕ {aviso}</Alerta>}
+        {aviso && <Alerta role="alert">{aviso}</Alerta>}
 
         <Botones>
           <Boton

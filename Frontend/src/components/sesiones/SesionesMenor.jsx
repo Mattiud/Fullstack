@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { horario, resumenObjetivos } from '../../constants/sesiones';
 import { formatearDia } from '../../utils/formato';
@@ -8,6 +7,7 @@ import {
   ContenedorTabla,
   CuerpoPanel,
   EncabezadoPanel,
+  EnlaceAccion,
   Panel,
   Tabla,
   TextoAyuda,
@@ -42,7 +42,7 @@ export default function SesionesMenor({ menor, sesiones, puedeEditar }) {
           </TextoAyuda>
         ) : (
           <ContenedorTabla>
-            <Tabla>
+            <Tabla $apilable>
               <thead>
                 <tr>
                   <th scope="col">Sesión</th>
@@ -63,12 +63,14 @@ export default function SesionesMenor({ menor, sesiones, puedeEditar }) {
                     : 'Borrador';
                   return (
                     <tr key={sesion._id}>
-                      <td>{nombre}</td>
-                      <td>{formatearDia(sesion.fecha)}</td>
-                      <td>{horario(sesion)}</td>
-                      <td>{resumenObjetivos(sesion)}</td>
-                      <td>{sesion.profesional?.nombre ?? '—'}</td>
-                      <td>
+                      <td data-label="Sesión">{nombre}</td>
+                      <td data-label="Fecha">{formatearDia(sesion.fecha)}</td>
+                      <td data-label="Horario">{horario(sesion)}</td>
+                      <td data-label="Objetivos">{resumenObjetivos(sesion)}</td>
+                      <td data-label="Profesional">
+                        {sesion.profesional?.nombre ?? '—'}
+                      </td>
+                      <td data-label="Estado">
                         <Chips>
                           <ChipEstadoSesion estado={sesion.estado} />
                           {sesion.asistencia && (
@@ -76,13 +78,14 @@ export default function SesionesMenor({ menor, sesiones, puedeEditar }) {
                           )}
                         </Chips>
                       </td>
-                      <td>
-                        <Link
+                      <td data-label="">
+                        <EnlaceAccion
                           to={`/menores/${menor._id}/sesiones/${sesion._id}`}
                           aria-label={`Ver ${nombre.toLowerCase()}`}
                         >
+                          <Icono nombre="ver" />
                           Ver
-                        </Link>
+                        </EnlaceAccion>
                       </td>
                     </tr>
                   );

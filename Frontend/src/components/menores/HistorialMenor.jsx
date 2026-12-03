@@ -27,7 +27,7 @@ const Lista = styled.ol`
 `;
 
 const Fecha = styled.span`
-  color: #777777;
+  color: ${({ theme }) => theme.colores.textoSuave};
   width: 120px;
   flex: none;
 `;

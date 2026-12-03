@@ -31,7 +31,7 @@ const Fila = styled.li`
 `;
 
 const Numero = styled.span`
-  color: #999999;
+  color: ${({ theme }) => theme.colores.textoTenue};
   min-width: 20px;
   text-align: right;
 `;

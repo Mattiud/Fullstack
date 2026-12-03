@@ -23,10 +23,11 @@ const Lista = styled.ul`
   list-style: none;
   margin: 0;
   padding: 4px 0;
-  max-height: 240px;
+  max-height: 260px;
   overflow-y: auto;
-  border: 1.5px solid ${({ theme }) => theme.colores.borde};
-  border-radius: 3px;
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  box-shadow: ${({ theme }) => theme.sombraElevada};
+  border-radius: ${({ theme }) => theme.radioControl};
   background: ${({ theme }) => theme.colores.superficie};
 `;
 
@@ -52,10 +53,10 @@ const Opcion = styled.li`
 const Mensaje = styled.p`
   margin: 0;
   padding: 7px 10px;
-  border: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
-  border-radius: 3px;
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-radius: ${({ theme }) => theme.radioControl};
   color: ${({ theme }) => theme.colores.textoSuave};
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const Elegido = styled.div`
@@ -64,10 +65,10 @@ const Elegido = styled.div`
   align-items: center;
   gap: 12px;
   padding: 7px 10px;
-  border: 1.5px solid
+  border: 1px solid
     ${({ theme, $invalido }) =>
       $invalido ? theme.colores.error : theme.colores.bordeTarjeta};
-  border-radius: 3px;
+  border-radius: ${({ theme }) => theme.radioControl};
   background: ${({ theme }) => theme.colores.lateral};
 `;
 
@@ -248,7 +249,7 @@ export default function BuscadorMenor({
             </Opcion>
           ))}
       </Lista>
-      {!mostrarLista && !error && (
+      {!mostrarLista && !error && !etiquetaOculta && (
         <TextoAyuda>Escriba el nombre o RUT del menor.</TextoAyuda>
       )}
       {error && <ErrorCampo id={`${id}-error`}>{error}</ErrorCampo>}

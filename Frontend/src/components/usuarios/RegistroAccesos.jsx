@@ -18,7 +18,7 @@ const Lista = styled.ul`
   padding: 0;
   display: grid;
   gap: 10px;
-  color: #555555;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const CANTIDAD = 8;

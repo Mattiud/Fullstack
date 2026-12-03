@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import styled from 'styled-components';
 import { Boton } from './ui';
+import Icono from './Icono';
 
 // Confirmación centrada que bloquea la página hasta que el usuario decide. El foco
 // empieza en "Cancelar", queda dentro del cuadro y Escape equivale a cancelar.
@@ -9,38 +10,75 @@ const Fondo = styled.div`
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgba(43, 35, 40, 0.45);
+  background: ${({ theme }) => theme.overlay};
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: ${({ theme }) => theme.espacio[4]};
 `;
 
 const Cuadro = styled.div`
-  width: min(460px, 100%);
+  width: min(480px, 100%);
+  padding: ${({ theme }) => theme.espacio[6]};
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: ${({ theme }) => `${theme.espacio[2]} ${theme.espacio[4]}`};
   background: ${({ theme }) => theme.colores.superficie};
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-  border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border-radius: ${({ theme }) => theme.radio};
+  box-shadow: ${({ theme }) => theme.sombraElevada};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => theme.espacio[5]};
+  }
+`;
+
+// Ícono en un círculo tonal: advertencia en rojo para acciones destructivas,
+// información en rosado para las demás.
+const Simbolo = styled.span`
+  grid-row: span 2;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: ${({ theme, $peligro }) =>
+    $peligro ? theme.colores.errorFondo : theme.colores.lateral};
+  color: ${({ theme, $peligro }) =>
+    $peligro ? theme.colores.error : theme.colores.primario};
+
+  .icono {
+    width: 22px;
+    height: 22px;
+  }
 `;
 
 const Titulo = styled.h2`
   margin: 0;
-  padding: 14px 18px;
-  font-size: 18px;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+  align-self: center;
+  font-size: ${({ theme }) => theme.texto.md};
+  font-weight: ${({ theme }) => theme.peso.semi};
 `;
 
 const Mensaje = styled.p`
   margin: 0;
-  padding: 18px;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Botones = styled.div`
+  grid-column: 1 / -1;
   display: flex;
   justify-content: flex-end;
-  gap: 10px;
-  padding: 0 18px 18px;
+  gap: ${({ theme }) => theme.espacio[3]};
+  margin-top: ${({ theme }) => theme.espacio[4]};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    flex-direction: column;
+
+    > * {
+      width: 100%;
+    }
+  }
 `;
 
 export default function ModalConfirmacion({
@@ -103,6 +141,9 @@ export default function ModalConfirmacion({
         aria-describedby={`${id}-mensaje`}
         onKeyDown={handleKeyDown}
       >
+        <Simbolo $peligro={peligro} aria-hidden="true">
+          <Icono nombre={peligro ? 'advertencia' : 'info'} />
+        </Simbolo>
         <Titulo id={`${id}-titulo`}>{titulo}</Titulo>
         <Mensaje id={`${id}-mensaje`}>{mensaje}</Mensaje>
         <Botones>

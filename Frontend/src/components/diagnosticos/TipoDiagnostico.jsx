@@ -5,7 +5,7 @@ import styled from 'styled-components';
 
 const Nota = styled.span`
   color: ${({ theme }) => theme.colores.textoSuave};
-  font-size: 13px;
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 export default function TipoDiagnostico({ diagnostico, detallado = false }) {

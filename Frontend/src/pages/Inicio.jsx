@@ -10,7 +10,7 @@ import { listarInformes } from '../api/informes';
 import { obtenerActividadReciente } from '../api/actividad';
 import { PERMISOS } from '../constants/auth';
 import { ESTADOS_SESION, horario } from '../constants/sesiones';
-import { estadoInforme } from '../constants/informes';
+import { estadoInforme, tonoEstadoInforme } from '../constants/informes';
 import {
   describirAuditoria,
   describirHistorial,
@@ -29,6 +29,7 @@ import BuscadorMenor from '../components/diagnosticos/BuscadorMenor';
 import { ChipEstadoSesion } from '../components/sesiones/EstadoSesion';
 import {
   Alerta,
+  Avatar,
   BotonEnlazado,
   Chip,
   EncabezadoPanel,
@@ -60,83 +61,93 @@ const Indicadores = styled.div`
     ${({ $columnas }) => $columnas},
     minmax(0, 1fr)
   );
-  gap: 14px;
+  gap: ${({ theme }) => theme.espacio[4]};
 
-  @media (max-width: 1000px) {
+  @media (max-width: ${({ theme }) => theme.tabletVertical}) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 480px) {
-    grid-template-columns: minmax(0, 1fr);
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    gap: ${({ theme }) => theme.espacio[3]};
   }
 `;
 
 const Indicador = styled(Link)`
-  border: 2px solid ${({ theme }) => theme.colores.primario};
+  display: grid;
+  gap: ${({ theme }) => theme.espacio[1]};
+  padding: ${({ theme }) => `${theme.espacio[4]} ${theme.espacio[5]}`};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
-  padding: 12px 14px;
+  box-shadow: ${({ theme }) => theme.sombraPanel};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[4]}`};
+  }
+  background: ${({ theme }) => theme.colores.superficie};
   color: inherit;
   text-decoration: none;
-  background: ${({ theme }) => theme.colores.superficie};
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
 
   &:hover {
-    background: ${({ theme }) => theme.colores.lateral};
-  }
-
-  &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.colores.primario};
-    outline-offset: 2px;
+    color: inherit;
+    border-color: ${({ theme }) => theme.colores.bordeTarjeta};
+    box-shadow: ${({ theme }) => theme.sombraBoton};
   }
 `;
 
 const NombreIndicador = styled.span`
-  display: block;
-  color: #777777;
-  font-size: 14px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.medio};
 `;
 
 const ValorIndicador = styled.span`
-  display: block;
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-size: ${({ theme }) => theme.texto.xl};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: ${({ theme }) => theme.colores.texto};
 `;
 
 const Columnas = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: ${({ theme }) => theme.espacio[6]};
   align-items: start;
 
-  @media (max-width: ${({ theme }) => theme.movil}) {
+  @media (max-width: ${({ theme }) => theme.tabletVertical}) {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
 
 const ColumnaDerecha = styled.div`
   display: grid;
-  gap: 18px;
+  gap: ${({ theme }) => theme.espacio[6]};
   min-width: 0;
 `;
 
-// Paneles con el borde del mockup (2px en el color principal).
-const PanelInicio = styled(Panel)`
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-`;
+const PanelInicio = Panel;
 
 const EnlacePanel = styled(Link)`
-  font-size: 14px;
-  color: #777777;
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.medio};
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 `;
 
 const Lista = styled.ul`
   list-style: none;
   margin: 0;
-  padding: 4px 0;
+  padding: ${({ theme }) => theme.espacio[2]} 0;
 `;
 
 const FilaSesion = styled.li`
-  border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
 
   &:last-child {
     border-bottom: none;
@@ -146,26 +157,20 @@ const FilaSesion = styled.li`
     display: flex;
     gap: 12px;
     align-items: center;
-    padding: 11px 14px;
+    padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[5]}`};
     color: inherit;
     text-decoration: none;
+    transition: background-color 0.16s ease;
   }
 
   a:hover {
-    background: ${({ theme }) => theme.colores.lateral};
+    color: inherit;
+    background: ${({ theme }) => theme.colores.superficieHover};
   }
-`;
 
-const Avatar = styled.span`
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  flex: none;
+  a:focus-visible {
+    outline-offset: -2px;
+  }
 `;
 
 const TextoSesion = styled.span`
@@ -176,16 +181,16 @@ const TextoSesion = styled.span`
 
 const Secundario = styled.span`
   display: block;
-  color: #777777;
-  font-size: 14px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const ListaSimple = styled.ul`
   list-style: none;
   margin: 0;
-  padding: 12px 14px;
+  padding: ${({ theme }) => `${theme.espacio[4]} ${theme.espacio[5]}`};
   display: grid;
-  gap: 10px;
+  gap: ${({ theme }) => theme.espacio[3]};
 `;
 
 const FilaInforme = styled.li`
@@ -204,13 +209,14 @@ const FilaInforme = styled.li`
 `;
 
 const FilaActividad = styled.li`
-  font-size: 14.5px;
-  color: #555555;
+  font-size: ${({ theme }) => theme.texto.sm};
+  line-height: 1.45;
+  color: ${({ theme }) => theme.colores.textoSuave};
   overflow-wrap: anywhere;
 `;
 
 const Contenido = styled.div`
-  padding: 12px 14px;
+  padding: ${({ theme }) => `${theme.espacio[4]} ${theme.espacio[5]}`};
 `;
 
 // Carga independiente de cada bloque: un fallo no impide mostrar los demás.
@@ -459,7 +465,9 @@ export default function Inicio() {
                             <span>
                               {informe.menor.nombre} — {mesCorto}
                             </span>
-                            <Chip>{estadoInforme(informe)}</Chip>
+                            <Chip $tono={tonoEstadoInforme(informe)}>
+                              {estadoInforme(informe)}
+                            </Chip>
                           </Link>
                         </FilaInforme>
                       ))}

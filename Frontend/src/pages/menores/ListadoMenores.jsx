@@ -28,6 +28,10 @@ import Icono from '../../components/Icono';
 const Busqueda = styled(Entrada)`
   width: 230px;
   max-width: 100%;
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    width: 100%;
+  }
 `;
 
 const Filtros = styled.div`
@@ -46,7 +50,7 @@ const Pie = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #777777;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Paginas = styled.div`
@@ -127,7 +131,7 @@ export default function ListadoMenores() {
         {tienePermiso(PERMISOS.EXPEDIENTES_ESCRIBIR) && (
           <BotonEnlazado to="/menores/nuevo">
             <Icono nombre="agregar" />
-            Nuevo menor
+            Registrar
           </BotonEnlazado>
         )}
       </EncabezadoPagina>
@@ -165,8 +169,8 @@ export default function ListadoMenores() {
         )}
         {resultado && resultado.menores.length > 0 && (
           <>
-            <ContenedorTabla>
-              <Tabla>
+            <ContenedorTabla $tarjeta $apilable>
+              <Tabla $apilable>
                 <thead>
                   <tr>
                     <th scope="col">Menor</th>
@@ -178,15 +182,19 @@ export default function ListadoMenores() {
                 <tbody>
                   {resultado.menores.map((menor) => (
                     <tr key={menor._id}>
-                      <td>
+                      <td data-label="Menor">
                         <EnlaceMenor to={`/menores/${menor._id}`}>
                           {menor.nombre}
                         </EnlaceMenor>
                       </td>
-                      <td>{menor.edad}</td>
-                      <td>{menor.apoderado?.nombre ?? '—'}</td>
-                      <td>
-                        <Chip>{menor.activo ? 'Activo' : 'Inactivo'}</Chip>
+                      <td data-label="Edad">{menor.edad}</td>
+                      <td data-label="Apoderado">
+                        {menor.apoderado?.nombre ?? '—'}
+                      </td>
+                      <td data-label="Estado">
+                        <Chip $tono={menor.activo ? 'exito' : 'neutro'}>
+                          {menor.activo ? 'Activo' : 'Inactivo'}
+                        </Chip>
                       </td>
                     </tr>
                   ))}

@@ -28,7 +28,7 @@ const Tipo = styled(Link)`
 `;
 
 const Detalle = styled.div`
-  color: #555555;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Chips = styled.div`
@@ -72,7 +72,7 @@ export default function DiagnosticoVigente({ menorId, diagnosticos }) {
                     ` · ${diagnostico.actualizadoPor.nombre}`}
                 </Detalle>
                 <Chips>
-                  <Chip>Vigente</Chip>
+                  <Chip $tono="exito">Vigente</Chip>
                 </Chips>
               </li>
             ))}

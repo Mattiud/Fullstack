@@ -24,10 +24,10 @@ const Linea = styled.span`
 const Enlace = styled(Link)`
   display: block;
   overflow: hidden;
-  border: 1.5px solid #8c8c8c;
-  border-radius: 4px;
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-radius: ${({ theme }) => theme.radioControl};
   padding: 4px 7px;
-  font-size: 13px;
+  font-size: ${({ theme }) => theme.texto.sm};
   line-height: 1.3;
   color: ${({ theme }) => theme.colores.texto};
   background: ${({ theme }) => theme.colores.superficieSuave};
@@ -51,7 +51,7 @@ const Enlace = styled(Link)`
     $compacto &&
     css`
       padding: 1px 6px;
-      font-size: 12.5px;
+      font-size: ${({ theme }) => theme.texto.xs};
       white-space: nowrap;
       text-overflow: ellipsis;
     `}
@@ -61,6 +61,13 @@ const Enlace = styled(Link)`
     css`
       height: var(--alto);
       transition: box-shadow 0.15s ease;
+      /* Lo que no cabe en la duración se desvanece en vez de cortarse a medias;
+         al pasar el mouse o enfocarlo se muestra completo. */
+      mask-image: linear-gradient(
+        to bottom,
+        #000 calc(100% - 12px),
+        transparent
+      );
 
       &:hover,
       &:focus-visible {
@@ -69,7 +76,8 @@ const Enlace = styled(Link)`
         min-width: 200px;
         overflow: visible;
         z-index: 3;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+        mask-image: none;
+        box-shadow: ${({ theme }) => theme.sombraElevada};
       }
 
       &:hover ${Linea}, &:focus-visible ${Linea} {
@@ -90,13 +98,13 @@ const Enlace = styled(Link)`
 
 const Secundaria = styled(Linea)`
   color: ${({ theme }) => theme.colores.textoSuave};
-  font-size: 12.5px;
+  font-size: ${({ theme }) => theme.texto.xs};
 `;
 
 const Estado = styled.span`
   color: ${({ theme, $tono }) =>
     $tono ? theme.colores[$tono.texto] : theme.colores.textoSuave};
-  font-weight: 700;
+  font-weight: ${({ theme }) => theme.peso.semi};
 `;
 
 export default function BloqueSesion({ sesion, compacto = false, style }) {

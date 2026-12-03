@@ -16,7 +16,8 @@ const HORA_FIN = 18;
 
 const Contenedor = styled.div`
   overflow-x: auto;
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  box-shadow: ${({ theme }) => theme.sombraPanel};
   border-radius: ${({ theme }) => theme.radio};
   background: ${({ theme }) => theme.colores.superficie};
 `;
@@ -31,25 +32,29 @@ const Grilla = styled.div`
 `;
 
 const Encabezado = styled.div`
-  padding: 9px;
+  padding: 10px 9px;
   text-align: center;
-  font-weight: 700;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
-  border-left: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  color: ${({ theme, $hoy }) =>
+    $hoy ? theme.colores.primarioOscuro : theme.colores.texto};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-left: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   background: ${({ theme, $hoy }) =>
-    $hoy ? theme.colores.lateralActivo : 'transparent'};
+    $hoy ? theme.colores.lateralActivo : theme.colores.superficieSuave};
 `;
 
 const Esquina = styled.div`
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  background: ${({ theme }) => theme.colores.superficieSuave};
 `;
 
 const EtiquetaFila = styled.div`
   padding: 6px;
-  font-size: 12.5px;
-  color: #777777;
+  font-size: ${({ theme }) => theme.texto.xs};
+  color: ${({ theme }) => theme.colores.textoSuave};
   text-align: right;
-  border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
 `;
 
 const CeldaSinHorario = styled.div`
@@ -57,13 +62,13 @@ const CeldaSinHorario = styled.div`
   display: grid;
   gap: 4px;
   align-content: start;
-  border-left: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
-  border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  border-left: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
 `;
 
 const Horas = styled.div`
-  color: #777777;
-  font-size: 13.5px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 
   div {
     height: ${ALTO_HORA}px;
@@ -75,12 +80,12 @@ const Horas = styled.div`
 const Dia = styled.div`
   position: relative;
   height: ${({ $alto }) => $alto}px;
-  border-left: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-left: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   background: repeating-linear-gradient(
-    #ffffff,
-    #ffffff ${ALTO_HORA - 1}px,
-    #e9e9e7 ${ALTO_HORA - 1}px,
-    #e9e9e7 ${ALTO_HORA}px
+    ${({ theme }) => theme.colores.superficie},
+    ${({ theme }) => theme.colores.superficie} ${ALTO_HORA - 1}px,
+    ${({ theme }) => theme.colores.bordeSuave} ${ALTO_HORA - 1}px,
+    ${({ theme }) => theme.colores.bordeSuave} ${ALTO_HORA}px
   );
 `;
 

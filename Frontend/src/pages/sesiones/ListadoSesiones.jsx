@@ -21,6 +21,7 @@ import {
   BotonIcono,
   Cargando,
   ContenedorTabla,
+  EnlaceAccion,
   Tabla,
   TextoAyuda,
 } from '../../components/ui';
@@ -50,8 +51,8 @@ const EnlaceMenor = styled(Link)`
 
 const Secundario = styled.span`
   display: block;
-  color: #777777;
-  font-size: 13.5px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const Chips = styled.div`
@@ -65,7 +66,7 @@ const Pie = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #777777;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Paginas = styled.div`
@@ -189,8 +190,8 @@ export default function ListadoSesiones() {
         )}
         {resultado && resultado.sesiones.length > 0 && (
           <>
-            <ContenedorTabla>
-              <Tabla>
+            <ContenedorTabla $tarjeta $apilable>
+              <Tabla $apilable>
                 <thead>
                   <tr>
                     <th scope="col">Fecha</th>
@@ -207,16 +208,16 @@ export default function ListadoSesiones() {
                 <tbody>
                   {resultado.sesiones.map((sesion) => (
                     <tr key={sesion._id}>
-                      <td>{formatearDia(sesion.fecha)}</td>
-                      <td>{horario(sesion)}</td>
-                      <td>
+                      <td data-label="Fecha">{formatearDia(sesion.fecha)}</td>
+                      <td data-label="Horario">{horario(sesion)}</td>
+                      <td data-label="Menor">
                         <EnlaceMenor
                           to={`/menores/${sesion.menor._id}?pestana=sesiones`}
                         >
                           {sesion.menor.nombre}
                         </EnlaceMenor>
                       </td>
-                      <td>
+                      <td data-label="Objetivos">
                         {resumenObjetivos(sesion)}
                         <Secundario>
                           {sesion.totalActividades === 1
@@ -224,13 +225,13 @@ export default function ListadoSesiones() {
                             : `${sesion.totalActividades} actividades`}
                         </Secundario>
                       </td>
-                      <td>
+                      <td data-label="Profesional">
                         {sesion.profesional?.nombre ?? '—'}
                         <Secundario>
                           Modificada el {formatearFecha(sesion.updatedAt)}
                         </Secundario>
                       </td>
-                      <td>
+                      <td data-label="Estado">
                         <Chips>
                           <ChipEstadoSesion estado={sesion.estado} />
                           {sesion.asistencia && (
@@ -238,8 +239,8 @@ export default function ListadoSesiones() {
                           )}
                         </Chips>
                       </td>
-                      <td>
-                        <Link
+                      <td data-label="">
+                        <EnlaceAccion
                           to={`/menores/${sesion.menor._id}/sesiones/${sesion._id}`}
                           aria-label={`Ver sesión de ${sesion.menor.nombre}${
                             sesion.fecha
@@ -247,8 +248,9 @@ export default function ListadoSesiones() {
                               : ''
                           }`}
                         >
+                          <Icono nombre="ver" />
                           Ver
-                        </Link>
+                        </EnlaceAccion>
                       </td>
                     </tr>
                   ))}

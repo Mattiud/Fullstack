@@ -29,7 +29,7 @@ const BotonVisibilidad = styled.button`
   justify-content: center;
   padding: 0;
   border: none;
-  border-radius: 4px;
+  border-radius: ${({ theme }) => theme.radioControl};
   background: none;
   color: ${({ theme, $visible }) =>
     $visible ? theme.colores.primario : theme.colores.textoSuave};

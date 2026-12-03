@@ -1,107 +1,226 @@
+import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import styled, { css, keyframes } from 'styled-components';
+import Icono from './Icono';
 
-// Componentes base según los mockups (docs/mockups): bordes en el color de acento,
-// encabezados de sección en mayúsculas y filas separadas por línea discontinua.
+// Componentes base del sistema (tokens en styles/theme.js). Los paneles son
+// superficies blancas con borde fino neutro sobre el fondo de la aplicación; el
+// rosado queda para acciones, selección, foco y marca.
 
-export const Tarjeta = styled.section`
+// ---------------------------------------------------------------------------
+// Superficies
+// ---------------------------------------------------------------------------
+
+const superficie = css`
   background: ${({ theme }) => theme.colores.superficie};
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
-  box-shadow: ${({ theme }) => theme.sombra};
-  padding: 20px;
+  box-shadow: ${({ theme }) => theme.sombraPanel};
 `;
 
-// Tarjeta con encabezado de sección, como "Matriz de permisos" en el mockup 1k.
+export const Tarjeta = styled.section`
+  ${superficie}
+  padding: ${({ theme }) => theme.espacio[5]};
+`;
+
+// Panel con encabezado de sección ("Matriz de permisos" en el mockup 1k).
 export const Panel = styled.section`
-  background: ${({ theme }) => theme.colores.superficie};
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
-  border-radius: ${({ theme }) => theme.radio};
+  ${superficie}
   min-width: 0;
 `;
 
 export const EncabezadoPanel = styled.div`
-  padding: 10px 14px;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+  min-height: 56px;
+  padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[5]}`};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => `${theme.espacio[2]} ${theme.espacio[3]}`};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[4]}`};
+  }
 `;
 
 export const CuerpoPanel = styled.div`
-  padding: 14px;
+  padding: ${({ theme }) => theme.espacio[5]};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => theme.espacio[4]};
+  }
 `;
 
 export const TituloSeccion = styled.h2`
   margin: 0;
-  font-weight: 700;
-  font-size: 15px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.md};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  color: ${({ theme }) => theme.colores.texto};
 `;
 
 export const Titulo = styled.h1`
-  font-size: 1.5rem;
-  margin: 0 0 16px;
+  margin: 0 0 ${({ theme }) => theme.espacio[4]};
+  font-size: ${({ theme }) => theme.texto.lg};
+  font-weight: ${({ theme }) => theme.peso.semi};
 `;
 
 export const Subtitulo = styled.h2`
-  font-size: 1.125rem;
-  margin: 0 0 16px;
+  margin: 0 0 ${({ theme }) => theme.espacio[4]};
+  font-size: ${({ theme }) => theme.texto.md};
+  font-weight: ${({ theme }) => theme.peso.semi};
 `;
+
+// ---------------------------------------------------------------------------
+// Formularios
+// ---------------------------------------------------------------------------
 
 export const Formulario = styled.form`
   display: grid;
-  gap: 16px;
+  gap: ${({ theme }) => theme.espacio[5]};
 `;
 
 export const Campo = styled.div`
   display: grid;
-  gap: 5px;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
 `;
 
 export const Etiqueta = styled.label`
-  font-size: 14px;
-  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  color: ${({ theme }) => theme.colores.texto};
+`;
+
+// Campos en columnas que se reacomodan según el ancho disponible.
+export const GrillaCampos = styled.div`
+  display: grid;
+  gap: ${({ theme }) => `${theme.espacio[4]} ${theme.espacio[5]}`};
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(${({ $minimo = '220px' }) => $minimo}, 100%), 1fr)
+  );
+  align-items: start;
 `;
 
 const estiloControl = css`
   width: 100%;
-  padding: 7px 10px;
-  border: 1.5px solid
-    ${({ theme, $invalido }) => ($invalido ? theme.colores.error : theme.colores.borde)};
-  border-radius: 3px;
-  background: ${({ theme }) => theme.colores.superficieSuave};
-  color: inherit;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid
+    ${({ theme, $invalido }) =>
+      $invalido ? theme.colores.error : theme.colores.borde};
+  border-radius: ${({ theme }) => theme.radioControl};
+  background: ${({ theme, $invalido }) =>
+    $invalido ? theme.colores.errorFondo : theme.colores.superficie};
+  color: ${({ theme }) => theme.colores.texto};
+  line-height: 1.4;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
 
+  &:hover:not(:disabled):not(:focus) {
+    border-color: ${({ theme, $invalido }) =>
+      $invalido ? theme.colores.errorOscuro : theme.colores.texto};
+  }
+
+  /* Foco visible: borde de 2 px (el segundo píxel es una sombra interior, para
+     no mover el texto) en el acento o en rojo si hay error, más un halo suave. */
   &:focus {
-    outline: 2px solid ${({ theme }) => theme.colores.primario};
-    outline-offset: 1px;
+    outline: 2px solid transparent;
+    border-color: ${({ theme, $invalido }) =>
+      $invalido ? theme.colores.error : theme.colores.primario};
+    box-shadow:
+      inset 0 0 0 1px
+        ${({ theme, $invalido }) =>
+          $invalido ? theme.colores.error : theme.colores.primario},
+      0 0 0 3px
+        ${({ theme, $invalido }) =>
+          $invalido
+            ? theme.colores.errorPresionado
+            : theme.colores.lateralActivo};
+  }
+
+  &:disabled,
+  &[readonly] {
+    background: ${({ theme }) => theme.colores.superficieSuave};
+    border-color: ${({ theme }) => theme.colores.bordeSuave};
+    color: ${({ theme }) => theme.colores.textoSuave};
   }
 
   &:disabled {
-    color: ${({ theme }) => theme.colores.deshabilitado};
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    min-height: 44px;
   }
 `;
 
 export const Entrada = styled.input`
   ${estiloControl}
+
+  &[type='checkbox'],
+  &[type='radio'] {
+    width: auto;
+    min-height: 0;
+    accent-color: ${({ theme }) => theme.colores.primario};
+  }
 `;
 
+// Selector con flecha propia para que se vea igual en todos los navegadores.
 export const Selector = styled.select`
   ${estiloControl}
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236a6065' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  cursor: pointer;
 `;
 
 export const TextoAyuda = styled.span`
-  font-size: 0.8125rem;
+  font-size: ${({ theme }) => theme.texto.sm};
   color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 export const ErrorCampo = styled.span`
-  font-size: 0.8125rem;
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.medio};
   color: ${({ theme }) => theme.colores.error};
+`;
+
+// Botones al pie de un formulario: a la derecha en escritorio y apilados a todo
+// el ancho en celular (mismo orden que el DOM, para que el foco siga la vista).
+export const PieFormulario = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: ${({ theme }) => theme.espacio[3]};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    flex-direction: column;
+    align-items: stretch;
+
+    > * {
+      width: 100%;
+    }
+  }
+`;
+
+// Grupo de acciones en una cabecera o barra de herramientas.
+export const FilaAcciones = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ${({ theme }) => `${theme.espacio[2]} ${theme.espacio[3]}`};
 `;
 
 // ---------------------------------------------------------------------------
@@ -164,7 +283,7 @@ function solido(fondo, hover, presionado, sombra, sombraHover) {
   return css`
     background: ${({ theme }) => theme.colores[fondo]};
     border-color: ${({ theme }) => theme.colores[fondo]};
-    color: #fff;
+    color: ${({ theme }) => theme.colores.textoInverso};
     box-shadow: ${({ theme }) => theme[sombra]};
 
     &:hover:not(:disabled) {
@@ -254,14 +373,14 @@ const variantesBoton = {
     &:hover:not(:disabled) {
       background: ${({ theme }) => theme.colores.error};
       border-color: ${({ theme }) => theme.colores.error};
-      color: #fff;
+      color: ${({ theme }) => theme.colores.textoInverso};
       box-shadow: ${({ theme }) => theme.sombraBotonPeligro};
     }
 
     &:active:not(:disabled) {
       background: ${({ theme }) => theme.colores.errorOscuro};
       border-color: ${({ theme }) => theme.colores.errorOscuro};
-      color: #fff;
+      color: ${({ theme }) => theme.colores.textoInverso};
     }
   `,
   fantasma: css`
@@ -324,8 +443,8 @@ export const Boton = styled.button.attrs(({ $cargando }) => ({
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: ${({ theme }) => theme.radioBoton};
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: ${({ theme }) => theme.texto.base};
+  font-weight: ${({ theme }) => theme.peso.semi};
   letter-spacing: 0.01em;
   line-height: 1.2;
   text-align: center;
@@ -362,7 +481,7 @@ export const BotonPequeno = styled(Boton)`
   gap: 6px;
   min-height: 34px;
   padding: 0 12px;
-  font-size: 13.5px;
+  font-size: ${({ theme }) => theme.texto.sm};
 
   .icono {
     width: 16px;
@@ -370,7 +489,7 @@ export const BotonPequeno = styled(Boton)`
   }
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    min-height: 40px;
+    min-height: 44px;
   }
 `;
 
@@ -378,7 +497,7 @@ export const BotonPequeno = styled(Boton)`
 // defecto es secundario; mide lo mismo que Boton (o BotonPequeno con $pequeno)
 // para alinearse con los botones de texto vecinos.
 const ladoIcono = ({ $pequeno }) => ($pequeno ? '34px' : '40px');
-const ladoIconoMovil = ({ $pequeno }) => ($pequeno ? '40px' : '44px');
+const ladoIconoMovil = '44px';
 
 export const BotonIcono = styled(Boton).attrs(({ $variante }) => ({
   $variante: $variante ?? 'secundario',
@@ -426,8 +545,8 @@ export const BotonAccion = styled.button`
   background: transparent;
   color: ${({ theme, $peligro }) =>
     $peligro ? theme.colores.error : theme.colores.enlace};
-  font-size: 13.5px;
-  font-weight: 500;
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.medio};
   line-height: 1.2;
   white-space: nowrap;
   ${estadosInteractivos}
@@ -454,13 +573,17 @@ export const BotonAccion = styled.button`
 
   &:disabled {
     color: ${({ theme }) => theme.colores.deshabilitado};
-    opacity: 0.7;
   }
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    min-height: 40px;
-    ${({ $soloIcono }) => $soloIcono && 'width: 40px;'}
+    min-height: 44px;
+    ${({ $soloIcono }) => $soloIcono && 'width: 44px;'}
   }
+`;
+
+// BotonAccion que navega a otra ruta ("Ver" en los listados).
+export const EnlaceAccion = styled(BotonAccion).attrs({ as: Link })`
+  text-decoration: none;
 `;
 
 // Agrupa BotonAccion en una fila. El margen negativo evita que las acciones
@@ -509,7 +632,7 @@ export const BotonEnlace = styled.button`
   }
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    min-height: 40px;
+    min-height: 44px;
     margin-block: -10px;
   }
 `;
@@ -527,12 +650,12 @@ export const BotonFiltro = styled.button`
     ${({ theme, $activo }) =>
       $activo ? theme.colores.primario : theme.colores.bordeBoton};
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: ${({ theme }) => theme.texto.sm};
   font-weight: ${({ $activo }) => ($activo ? 600 : 500)};
   background: ${({ theme, $activo }) =>
     $activo ? theme.colores.lateralActivo : theme.colores.superficie};
   color: ${({ theme, $activo }) =>
-    $activo ? theme.colores.primarioOscuro : '#4f454a'};
+    $activo ? theme.colores.primarioOscuro : theme.colores.texto};
   box-shadow: ${({ theme, $activo }) => ($activo ? 'none' : theme.sombraSuave)};
   white-space: nowrap;
   ${estadosInteractivos}
@@ -565,54 +688,288 @@ export const BotonFiltro = styled.button`
   }
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    min-height: 38px;
+    min-height: 44px;
   }
 `;
 
+// ---------------------------------------------------------------------------
+// Estado e información
+// ---------------------------------------------------------------------------
+
+// Tonos de chips y alertas: claves de theme.colores para texto, fondo y borde.
+const TONOS = {
+  neutro: {
+    texto: 'textoSuave',
+    fondo: 'superficieSuave',
+    borde: 'bordeSuave',
+  },
+  primario: {
+    texto: 'primarioOscuro',
+    fondo: 'lateral',
+    borde: 'bordeTarjeta',
+  },
+  exito: { texto: 'exito', fondo: 'exitoFondo', borde: 'exitoBorde' },
+  advertencia: {
+    texto: 'advertencia',
+    fondo: 'advertenciaFondo',
+    borde: 'advertenciaBorde',
+  },
+  error: { texto: 'error', fondo: 'errorFondo', borde: 'errorBorde' },
+  info: { texto: 'info', fondo: 'infoFondo', borde: 'infoBorde' },
+};
+
+// $tono acepta un nombre de TONOS o un objeto { texto, fondo, borde } (TONOS_SESION).
+function resolverTono($tono) {
+  if ($tono && typeof $tono === 'object') return $tono;
+  return TONOS[$tono] ?? TONOS.neutro;
+}
+
+// Etiqueta de estado o categoría. Con $tono comunica el estado (Vigente = exito,
+// Borrador = advertencia…); sin él es una etiqueta neutra.
 export const Chip = styled.span`
-  display: inline-block;
-  border: 1.5px solid #8c8c8c;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
   padding: 2px 10px;
-  font-size: 13.5px;
-  color: #555555;
+  border: 1px solid
+    ${({ theme, $tono }) => theme.colores[resolverTono($tono).borde]};
+  border-radius: ${({ theme }) => theme.radioPildora};
+  background: ${({ theme, $tono }) => theme.colores[resolverTono($tono).fondo]};
+  color: ${({ theme, $tono }) => theme.colores[resolverTono($tono).texto]};
+  font-size: ${({ theme }) => theme.texto.sm};
+  font-weight: ${({ theme }) => theme.peso.medio};
+  line-height: 1.3;
   white-space: nowrap;
 `;
 
-export const Alerta = styled.div`
-  padding: 9px 12px;
-  border-radius: 4px;
-  border: 1.5px solid
-    ${({ theme, $tipo }) => ($tipo === 'exito' ? theme.colores.exito : theme.colores.errorBorde)};
-  background: ${({ theme, $tipo }) =>
-    $tipo === 'exito' ? theme.colores.exitoFondo : theme.colores.errorFondo};
-  color: ${({ theme, $tipo }) => ($tipo === 'exito' ? theme.colores.exito : theme.colores.error)};
+const CajaAlerta = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: ${({ theme }) => theme.radioControl};
+  border: 1px solid
+    ${({ theme, $tipo = 'error' }) => theme.colores[resolverTono($tipo).borde]};
+  background: ${({ theme, $tipo = 'error' }) =>
+    theme.colores[resolverTono($tipo).fondo]};
+  color: ${({ theme, $tipo = 'error' }) =>
+    theme.colores[resolverTono($tipo).texto]};
+  font-weight: ${({ theme }) => theme.peso.medio};
+
+  .icono {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  > .contenido {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
 `;
+
+const ICONOS_ALERTA = {
+  exito: 'exito',
+  advertencia: 'advertencia',
+  error: 'error',
+  info: 'info',
+};
+
+// Mensaje dentro de la página, con el ícono de su tipo.
+export function Alerta({ $tipo = 'error', children, ...props }) {
+  return createElement(
+    CajaAlerta,
+    { $tipo, ...props },
+    createElement(Icono, { nombre: ICONOS_ALERTA[$tipo] ?? 'info' }),
+    createElement('div', { className: 'contenido' }, children)
+  );
+}
 
 export const Cargando = styled.p`
+  margin: 0;
   color: ${({ theme }) => theme.colores.textoSuave};
   text-align: center;
-  padding: 32px 16px;
+  padding: ${({ theme }) => `${theme.espacio[8]} ${theme.espacio[4]}`};
 `;
 
+// ---------------------------------------------------------------------------
+// Tablas
+// ---------------------------------------------------------------------------
+
+// Contenedor con desplazamiento horizontal propio: la página nunca se desplaza
+// de lado aunque la tabla sea más ancha que la pantalla.
+// Con $tarjeta la tabla se presenta sobre una superficie blanca; si además es
+// $apilable, en celular la superficie desaparece porque cada fila ya es tarjeta.
 export const ContenedorTabla = styled.div`
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+
+  ${({ $tarjeta }) =>
+    $tarjeta &&
+    css`
+      ${superficie}
+    `}
+
+  ${({ $tarjeta, $apilable, theme }) =>
+    $tarjeta &&
+    $apilable &&
+    css`
+      @media (max-width: ${theme.movil}) {
+        border: none;
+        border-radius: 0;
+        background: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+    `}
 `;
 
+// Tabla de listados. Con $apilable, bajo el ancho de celular cada fila pasa a
+// ser una tarjeta y cada celda muestra su columna con data-label.
 export const Tabla = styled.table`
   width: 100%;
   border-collapse: collapse;
 
   th {
     text-align: left;
-    font-weight: 700;
-    padding: 9px 12px;
-    border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+    font-size: ${({ theme }) => theme.texto.sm};
+    font-weight: ${({ theme }) => theme.peso.semi};
+    color: ${({ theme }) => theme.colores.textoSuave};
+    padding: 10px 14px;
+    background: ${({ theme }) => theme.colores.superficieSuave};
+    border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    border-top-left-radius: ${({ theme }) => theme.radioControl};
+  }
+
+  th:last-child {
+    border-top-right-radius: ${({ theme }) => theme.radioControl};
   }
 
   td {
-    padding: 10px 12px;
-    border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
-    vertical-align: top;
+    padding: 12px 14px;
+    border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+    vertical-align: middle;
+    overflow-wrap: break-word;
   }
+
+  tbody tr {
+    transition: background-color 0.16s ease;
+  }
+
+  tbody tr:hover {
+    background: ${({ theme }) => theme.colores.superficieHover};
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  ${({ $apilable, theme }) =>
+    $apilable &&
+    css`
+      @media (max-width: ${theme.movil}) {
+        thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+        }
+
+        tbody,
+        tr,
+        td {
+          display: block;
+        }
+
+        tbody {
+          display: grid;
+          gap: ${theme.espacio[3]};
+        }
+
+        tr {
+          padding: ${theme.espacio[3]} ${theme.espacio[4]};
+          border: 1px solid ${theme.colores.bordeSuave};
+          border-radius: ${theme.radioControl};
+          background: ${theme.colores.superficie};
+        }
+
+        tbody tr:last-child td,
+        td {
+          position: relative;
+          min-height: 32px;
+          padding: 6px 0 6px 36%;
+          border-bottom: none;
+        }
+
+        td::before {
+          content: attr(data-label);
+          position: absolute;
+          left: 0;
+          top: 7px;
+          width: calc(36% - ${theme.espacio[3]});
+          font-size: ${theme.texto.sm};
+          font-weight: ${theme.peso.semi};
+          color: ${theme.colores.textoSuave};
+        }
+
+        tbody tr:last-child td[data-label=''],
+        td[data-label=''] {
+          padding-left: 0;
+          padding-top: ${theme.espacio[2]};
+        }
+
+        td[data-label='']::before {
+          display: none;
+        }
+      }
+    `}
+`;
+
+// ---------------------------------------------------------------------------
+// Navegación y personas
+// ---------------------------------------------------------------------------
+
+// Ruta de navegación (Menores › Ficha › Informe) sobre el título de la página.
+export const Migas = styled.nav.attrs({ 'aria-label': 'Ruta de navegación' })`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  font-size: ${({ theme }) => theme.texto.sm};
+  color: ${({ theme }) => theme.colores.textoSuave};
+
+  a {
+    color: ${({ theme }) => theme.colores.textoSuave};
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: ${({ theme }) => theme.colores.primarioOscuro};
+    text-decoration: underline;
+  }
+`;
+
+// Iniciales de una persona o de un menor en un círculo.
+export const Avatar = styled.span`
+  width: ${({ $tamano = 32 }) => `${$tamano}px`};
+  height: ${({ $tamano = 32 }) => `${$tamano}px`};
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: ${({ theme }) => theme.colores.lateralActivo};
+  color: ${({ theme }) => theme.colores.primarioOscuro};
+  font-size: ${({ $tamano = 32 }) => `${Math.round($tamano * 0.4)}px`};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  letter-spacing: 0.02em;
 `;

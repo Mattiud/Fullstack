@@ -26,7 +26,7 @@ const Pantalla = styled.main`
 
 const PanelMarca = styled.div`
   background: ${({ theme }) => theme.colores.lateral};
-  border-right: 2px solid ${({ theme }) => theme.colores.primario};
+  border-right: 1px solid ${({ theme }) => theme.colores.bordeTarjeta};
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,7 +38,7 @@ const PanelMarca = styled.div`
 
   @media (max-width: ${({ theme }) => theme.movil}) {
     border-right: none;
-    border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+    border-bottom: 1px solid ${({ theme }) => theme.colores.bordeTarjeta};
     padding: 20px 16px;
     gap: 8px;
   }
@@ -61,26 +61,34 @@ const ImagenLogo = styled.img`
 `;
 
 const Sigla = styled.div`
-  font-size: 34px;
-  font-weight: 700;
+  font-size: 4rem;
+  font-weight: ${({ theme }) => theme.peso.negrita};
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: ${({ theme }) => theme.colores.primario};
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    font-size: 26px;
+    font-size: 2.25rem;
   }
 `;
 
 const NombreSistema = styled.p`
   margin: 0;
-  font-size: ${({ $secundario }) => ($secundario ? '16px' : '20px')};
-  color: #555555;
-  max-width: 360px;
+  font-size: ${({ theme, $secundario }) =>
+    $secundario ? theme.texto.base : theme.texto.lg};
+  font-weight: ${({ theme }) => theme.peso.medio};
+  line-height: 1.35;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  max-width: 340px;
+  text-wrap: balance;
 
   @media (max-width: ${({ theme }) => theme.movil}) {
-    font-size: 14px;
+    font-size: ${({ theme }) => theme.texto.sm};
   }
 `;
 
 const PanelFormulario = styled.div`
+  background: ${({ theme }) => theme.colores.superficie};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,8 +108,10 @@ const ContenidoFormulario = styled.div`
 `;
 
 const TituloLogin = styled.h1`
-  margin: 0 0 16px;
-  font-size: 24px;
+  margin: 0 0 ${({ theme }) => theme.espacio[6]};
+  font-size: ${({ theme }) => theme.texto.xl};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  letter-spacing: -0.01em;
 `;
 
 const AyudaLogin = styled(TextoAyuda).attrs({ as: 'p' })`
@@ -111,16 +121,11 @@ const AyudaLogin = styled(TextoAyuda).attrs({ as: 'p' })`
 const BotonIngresar = styled(Boton)`
   min-height: 46px;
   padding: 10px 16px;
-  font-size: 17px;
+  font-size: ${({ theme }) => theme.texto.md};
 `;
 
-const AvisoSesion = styled.p`
-  margin: 0 0 16px;
-  padding: 9px 12px;
-  border-radius: 4px;
-  border: 1.5px solid ${({ theme }) => theme.colores.advertenciaBorde};
-  background: ${({ theme }) => theme.colores.advertenciaFondo};
-  color: ${({ theme }) => theme.colores.advertencia};
+const AvisoSesion = styled(Alerta)`
+  margin-bottom: ${({ theme }) => theme.espacio[5]};
 `;
 
 const NOMBRE_SISTEMA = 'Sistema de Gestión de Información Psicopedagógica';
@@ -196,7 +201,7 @@ export default function Login() {
         <ContenidoFormulario>
           <TituloLogin>Iniciar sesión</TituloLogin>
           {motivoCierre === 'inactividad' && (
-            <AvisoSesion role="status">
+            <AvisoSesion $tipo="advertencia" role="status">
               Su sesión se cerró tras 12 horas de inactividad. Inicie sesión
               nuevamente.
             </AvisoSesion>
@@ -230,12 +235,7 @@ export default function Login() {
             >
               {enviando ? 'Ingresando…' : 'Ingresar'}
             </BotonIngresar>
-            {errorGeneral && (
-              <Alerta role="alert">
-                <span aria-hidden="true">✕ </span>
-                {errorGeneral}
-              </Alerta>
-            )}
+            {errorGeneral && <Alerta role="alert">{errorGeneral}</Alerta>}
           </Formulario>
         </ContenidoFormulario>
       </PanelFormulario>

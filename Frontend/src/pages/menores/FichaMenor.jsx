@@ -34,6 +34,7 @@ import InformesMenor from '../../components/informes/InformesMenor';
 import { listarInformesMenor } from '../../api/informes';
 import {
   Alerta,
+  Avatar,
   Boton,
   BotonEnlazado,
   Cargando,
@@ -48,103 +49,103 @@ import {
 // Pantalla 1f de los mockups. La pestaña de informes solo aparece para quien los emite
 // (el administrador no accede a los informes).
 
-const Cabecera = styled.header`
-  padding: 14px 20px;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+// Pestañas bajo el encabezado, sobre la misma superficie blanca. En pantallas
+// angostas se desplazan de lado con un degradado que indica que hay más.
+const Pestanas = styled.div`
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  align-items: center;
-`;
+  gap: ${({ theme }) => theme.espacio[1]};
+  padding: 0 ${({ theme }) => theme.espacio[6]};
+  background: ${({ theme }) => theme.colores.superficie};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  overflow-x: auto;
+  scrollbar-width: none;
 
-const Migas = styled(Link)`
-  color: #777777;
-  font-size: 14px;
-`;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 
-const Avatar = styled.span`
-  width: 52px;
-  height: 52px;
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 19px;
-  flex: none;
-`;
-
-const Identidad = styled.div`
-  flex: 1;
-  min-width: 200px;
-
-  h1 {
-    margin: 0;
-    font-size: 21px;
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: 0 ${({ theme }) => theme.espacio[2]};
+    mask-image: linear-gradient(to right, #000 85%, transparent);
   }
 `;
 
-const Resumen = styled.p`
-  margin: 0;
-  color: #777777;
-`;
-
-const Acciones = styled.div`
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-`;
-
-const Pestanas = styled.div`
-  padding: 0 20px;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-`;
-
 const Pestana = styled.button`
-  padding: 11px 2px;
+  position: relative;
+  min-height: 48px;
+  padding: 0 ${({ theme }) => theme.espacio[3]};
   border: none;
-  border-bottom: 4px solid
-    ${({ theme, $activa }) => ($activa ? theme.colores.primario : 'transparent')};
   background: none;
-  color: ${({ $activa }) => ($activa ? 'inherit' : '#666666')};
-  font-weight: ${({ $activa }) => ($activa ? 700 : 400)};
+  color: ${({ theme, $activa }) =>
+    $activa ? theme.colores.primarioOscuro : theme.colores.textoSuave};
+  font-weight: ${({ theme, $activa }) =>
+    $activa ? theme.peso.semi : theme.peso.medio};
   white-space: nowrap;
   ${estadosInteractivos}
 
+  &::after {
+    content: '';
+    position: absolute;
+    left: ${({ theme }) => theme.espacio[2]};
+    right: ${({ theme }) => theme.espacio[2]};
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: ${({ theme, $activa }) =>
+      $activa ? theme.colores.primario : 'transparent'};
+    transition: background-color 0.16s ease;
+  }
+
   &:hover {
     color: ${({ theme }) => theme.colores.texto};
-    border-bottom-color: ${({ theme, $activa }) =>
+  }
+
+  &:hover::after {
+    background: ${({ theme, $activa }) =>
       $activa ? theme.colores.primario : theme.colores.bordeTarjeta};
   }
 
   &:focus-visible {
-    outline-offset: -2px;
+    box-shadow: inset 0 0 0 2px ${({ theme }) => theme.colores.primario};
+    border-radius: ${({ theme }) => theme.radioControl};
   }
+`;
+
+const Contador = styled.span`
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: ${({ theme }) => theme.radioPildora};
+  background: ${({ theme }) => theme.colores.superficieSuave};
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.xs};
+  font-weight: ${({ theme }) => theme.peso.semi};
+  font-variant-numeric: tabular-nums;
 `;
 
 const Columnas = styled.div`
   display: grid;
-  gap: 18px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: ${({ theme }) => theme.espacio[6]};
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   align-items: start;
 `;
 
 const Datos = styled.dl`
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px 20px;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: ${({ theme }) => `${theme.espacio[4]} ${theme.espacio[5]}`};
 
   dt {
-    color: #777777;
-    font-size: 13.5px;
+    color: ${({ theme }) => theme.colores.textoSuave};
+    font-size: ${({ theme }) => theme.texto.sm};
+    font-weight: ${({ theme }) => theme.peso.medio};
   }
 
   dd {
-    margin: 0;
+    margin: 2px 0 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
   }
 `;
 
@@ -318,20 +319,29 @@ export default function FichaMenor() {
     .filter(Boolean)
     .join(' · ');
 
+  // Cantidad de registros que muestra cada pestaña.
+  const cantidades = {
+    diagnosticos: diagnosticos.length,
+    sesiones: sesiones.length,
+    documentos: documentos.documentos.length,
+    informes: informes?.length,
+  };
+
   return (
     <>
-      <Cabecera>
-        <Migas to="/menores">Menores ›</Migas>
-        <Avatar aria-hidden="true">{iniciales(menor.nombre)}</Avatar>
-        <Identidad>
-          <h1>
-            {menor.nombre} · {menor.edad} años
-          </h1>
-          <Resumen>{resumen}</Resumen>
-        </Identidad>
-        {!menor.activo && <Chip>Inactivo</Chip>}
+      <EncabezadoPagina
+        migas={<Link to="/menores">Menores</Link>}
+        inicio={
+          <Avatar $tamano={52} aria-hidden="true">
+            {iniciales(menor.nombre)}
+          </Avatar>
+        }
+        titulo={`${menor.nombre} · ${menor.edad} años`}
+        complemento={!menor.activo && <Chip $tono="neutro">Inactivo</Chip>}
+        detalle={resumen}
+      >
         {puedeEditar && (
-          <Acciones>
+          <>
             <BotonEnlazado
               to={`/menores/${menor._id}/editar`}
               $variante="edicion"
@@ -347,9 +357,9 @@ export default function FichaMenor() {
               <Icono nombre={menor.activo ? 'desactivar' : 'activar'} />
               {menor.activo ? 'Desactivar' : 'Reactivar'}
             </Boton>
-          </Acciones>
+          </>
         )}
-      </Cabecera>
+      </EncabezadoPagina>
 
       <Pestanas role="tablist" aria-label="Secciones del expediente">
         {pestanas.map((p) => (
@@ -358,16 +368,20 @@ export default function FichaMenor() {
             type="button"
             role="tab"
             id={`pestana-${p.id}`}
+            aria-label={
+              cantidades[p.id] === undefined
+                ? p.etiqueta
+                : `${p.etiqueta} (${cantidades[p.id]})`
+            }
             aria-selected={pestana === p.id}
             aria-controls={`panel-${p.id}`}
             $activa={pestana === p.id}
             onClick={() => setParametros({ pestana: p.id }, { replace: true })}
           >
             {p.etiqueta}
-            {p.id === 'diagnosticos' && ` (${diagnosticos.length})`}
-            {p.id === 'sesiones' && ` (${sesiones.length})`}
-            {p.id === 'documentos' && ` (${documentos.documentos.length})`}
-            {p.id === 'informes' && informes && ` (${informes.length})`}
+            {cantidades[p.id] !== undefined && (
+              <Contador aria-hidden="true">{cantidades[p.id]}</Contador>
+            )}
           </Pestana>
         ))}
       </Pestanas>

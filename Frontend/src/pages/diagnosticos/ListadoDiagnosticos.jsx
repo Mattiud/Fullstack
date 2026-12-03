@@ -8,6 +8,7 @@ import { PERMISOS } from '../../constants/auth';
 import {
   ESTADOS_DIAGNOSTICO,
   NOMBRES_ESTADOS_DIAGNOSTICO,
+  TONOS_ESTADO_DIAGNOSTICO,
   etiquetaVersion,
 } from '../../constants/diagnosticos';
 import { formatearDia, formatearFecha } from '../../utils/formato';
@@ -24,6 +25,7 @@ import {
   Cargando,
   Chip,
   ContenedorTabla,
+  EnlaceAccion,
   Tabla,
   TextoAyuda,
 } from '../../components/ui';
@@ -45,8 +47,8 @@ const EnlaceMenor = styled(Link)`
 
 const Autor = styled.span`
   display: block;
-  color: #777777;
-  font-size: 13.5px;
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const Pie = styled.div`
@@ -54,7 +56,7 @@ const Pie = styled.div`
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #777777;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 const Paginas = styled.div`
@@ -145,8 +147,8 @@ export default function ListadoDiagnosticos() {
         )}
         {resultado && resultado.diagnosticos.length > 0 && (
           <>
-            <ContenedorTabla>
-              <Tabla>
+            <ContenedorTabla $tarjeta $apilable>
+              <Tabla $apilable>
                 <thead>
                   <tr>
                     <th scope="col">Menor</th>
@@ -163,32 +165,39 @@ export default function ListadoDiagnosticos() {
                 <tbody>
                   {resultado.diagnosticos.map((diagnostico) => (
                     <tr key={diagnostico._id}>
-                      <td>
+                      <td data-label="Menor">
                         <EnlaceMenor to={`/menores/${diagnostico.menor._id}`}>
                           {diagnostico.menor.nombre}
                         </EnlaceMenor>
                       </td>
-                      <td>
+                      <td data-label="Tipo de diagnóstico">
                         <TipoDiagnostico diagnostico={diagnostico} />
                       </td>
-                      <td>{formatearDia(diagnostico.fechaEvaluacion)}</td>
-                      <td>
-                        <Chip>
+                      <td data-label="Fecha de evaluación">
+                        {formatearDia(diagnostico.fechaEvaluacion)}
+                      </td>
+                      <td data-label="Estado">
+                        <Chip
+                          $tono={TONOS_ESTADO_DIAGNOSTICO[diagnostico.estado]}
+                        >
                           {NOMBRES_ESTADOS_DIAGNOSTICO[diagnostico.estado]}
                         </Chip>
                       </td>
-                      <td>{etiquetaVersion(diagnostico)}</td>
-                      <td>
+                      <td data-label="Versión">
+                        {etiquetaVersion(diagnostico)}
+                      </td>
+                      <td data-label="Última modificación">
                         {formatearFecha(diagnostico.updatedAt)}
                         <Autor>{diagnostico.actualizadoPor?.nombre}</Autor>
                       </td>
-                      <td>
-                        <Link
+                      <td data-label="">
+                        <EnlaceAccion
                           to={`/menores/${diagnostico.menor._id}/diagnosticos/${diagnostico._id}`}
                           aria-label={`Ver diagnóstico de ${diagnostico.menor.nombre}`}
                         >
+                          <Icono nombre="ver" />
                           Ver
-                        </Link>
+                        </EnlaceAccion>
                       </td>
                     </tr>
                   ))}

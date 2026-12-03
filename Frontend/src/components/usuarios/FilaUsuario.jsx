@@ -6,11 +6,12 @@ import {
   eliminarUsuario,
 } from '../../api/users';
 import { mensajeDeError } from '../../api/client';
-import { NOMBRES_ROLES } from '../../constants/auth';
+import { NOMBRES_ROLES, ROLES } from '../../constants/auth';
 import { useNotificaciones } from '../../context/useNotificaciones';
-import { formatearFecha } from '../../utils/formato';
+import { formatearFecha, iniciales } from '../../utils/formato';
 import { validarNombre, validarPassword } from '../../utils/validacion';
 import {
+  Avatar,
   BotonAccion,
   BotonPequeno,
   Campo,
@@ -27,6 +28,13 @@ import Icono from '../Icono';
 const Acciones = styled(GrupoAcciones)`
   flex-wrap: nowrap;
   white-space: nowrap;
+`;
+
+const Persona = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: ${({ theme }) => theme.peso.semi};
 `;
 
 const Edicion = styled.div`
@@ -189,16 +197,27 @@ export default function FilaUsuario({
   return (
     <>
       <tr>
-        <td>
-          <strong>{usuario.nombre}</strong>
+        <td data-label="Usuario">
+          <Persona>
+            <Avatar aria-hidden="true">{iniciales(usuario.nombre)}</Avatar>
+            <strong>{usuario.nombre}</strong>
+          </Persona>
         </td>
-        <td>{usuario.email}</td>
-        <td>
-          <Chip>{NOMBRES_ROLES[usuario.rol] ?? usuario.rol}</Chip>
+        <td data-label="Correo">{usuario.email}</td>
+        <td data-label="Rol">
+          <Chip $tono={usuario.rol === ROLES.ADMIN ? 'primario' : 'neutro'}>
+            {NOMBRES_ROLES[usuario.rol] ?? usuario.rol}
+          </Chip>
         </td>
-        <td>{usuario.activo ? 'Activo' : 'Inactivo'}</td>
-        <td>{formatearFecha(usuario.ultimoAcceso)}</td>
-        <td>
+        <td data-label="Estado">
+          <Chip $tono={usuario.activo ? 'exito' : 'neutro'}>
+            {usuario.activo ? 'Activo' : 'Inactivo'}
+          </Chip>
+        </td>
+        <td data-label="Último acceso">
+          {formatearFecha(usuario.ultimoAcceso)}
+        </td>
+        <td data-label="">
           <Acciones>
             <BotonAccion
               type="button"
@@ -242,7 +261,7 @@ export default function FilaUsuario({
       </tr>
       {editando && (
         <tr>
-          <td colSpan={6}>
+          <td colSpan={6} data-label="">
             <Edicion>
               <FilaCampos onSubmit={handleGuardarEdicion} noValidate>
                 <Campo>

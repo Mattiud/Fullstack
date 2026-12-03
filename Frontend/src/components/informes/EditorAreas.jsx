@@ -21,23 +21,26 @@ import Icono from '../Icono';
 
 const Lista = styled.div`
   display: grid;
-  gap: 16px;
+  gap: ${({ theme }) => theme.espacio[4]};
 `;
 
 const TarjetaArea = styled.section`
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
-  padding: 12px;
+  padding: ${({ theme }) => theme.espacio[4]};
   display: grid;
-  gap: 12px;
+  gap: ${({ theme }) => theme.espacio[4]};
+  background: ${({ theme }) => theme.colores.superficie};
 `;
 
+// Apartado anidado dentro del área: se distingue por un fondo suave, no por
+// una franja lateral.
 const Apartado = styled.div`
-  border-left: 3px solid ${({ theme }) => theme.colores.lateralActivo};
-  padding: 4px 0 4px 12px;
-  margin-left: 6px;
+  padding: ${({ theme }) => theme.espacio[3]} ${({ theme }) => theme.espacio[4]};
+  border-radius: ${({ theme }) => theme.radioControl};
+  background: ${({ theme }) => theme.colores.superficieSuave};
   display: grid;
-  gap: 10px;
+  gap: ${({ theme }) => theme.espacio[3]};
 `;
 
 const Cabecera = styled.div`
@@ -50,11 +53,12 @@ const Cabecera = styled.div`
   h3,
   h4 {
     margin: 0;
-    font-size: 15px;
+    font-size: ${({ theme }) => theme.texto.base};
+    font-weight: ${({ theme }) => theme.peso.semi};
   }
 
   h4 {
-    font-size: 14px;
+    font-size: ${({ theme }) => theme.texto.sm};
     color: ${({ theme }) => theme.colores.textoSuave};
   }
 `;

@@ -29,10 +29,10 @@ const Contenedor = styled(Tarjeta)`
 `;
 
 const VistaPie = styled.div`
-  border-top: 1.5px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-top: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   padding-top: 8px;
   text-align: center;
-  font-size: 13px;
+  font-size: ${({ theme }) => theme.texto.sm};
   font-weight: 700;
   color: ${({ theme }) => theme.colores.textoSuave};
   overflow-wrap: anywhere;

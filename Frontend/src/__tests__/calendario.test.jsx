@@ -198,7 +198,10 @@ describe('Calendario mensual', () => {
       desde: '2026-10-26',
       hasta: '2026-12-06',
     });
-    const dia = await screen.findByRole('group', { name: '17/11/2026' });
+    // El día puede llevar « (hoy)» según la fecha real en que corre la prueba.
+    const dia = await screen.findByRole('group', {
+      name: (nombre) => nombre.startsWith('17/11/2026'),
+    });
     expect(within(dia).getAllByRole('link')).toHaveLength(3);
     // El bloque compacto del mes no se expande: conserva el aviso con el detalle.
     expect(within(dia).getAllByRole('link')[0]).toHaveAttribute(
@@ -259,13 +262,13 @@ describe('Filtros y permisos', () => {
     );
   });
 
-  test('el administrador consulta sin «+ Sesión» ni «Solo mis sesiones»', async () => {
+  test('el administrador consulta sin «Nueva sesión» ni «Solo mis sesiones»', async () => {
     sesionComo(usuarioAdmin);
     renderApp(RUTA);
 
     await screen.findByRole('group', { name: 'Mar 17/11' });
     expect(
-      screen.queryByRole('button', { name: 'Sesión' })
+      screen.queryByRole('button', { name: 'Nueva sesión' })
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Solo mis sesiones' })
@@ -281,7 +284,7 @@ describe('Filtros y permisos', () => {
     const { router } = renderApp(RUTA);
     await screen.findByRole('group', { name: 'Mar 17/11' });
 
-    await user.click(screen.getByRole('button', { name: 'Sesión' }));
+    await user.click(screen.getByRole('button', { name: 'Nueva sesión' }));
     expect(router.state.location.pathname).toBe('/sesiones/nueva');
   });
 });

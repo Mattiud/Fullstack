@@ -1,5 +1,4 @@
 import { useId, useState } from 'react';
-import styled from 'styled-components';
 import { crearUsuario } from '../../api/users';
 import { erroresDeCampos, mensajeDeError } from '../../api/client';
 import { NOMBRES_ROLES, ROLES } from '../../constants/auth';
@@ -19,22 +18,16 @@ import {
   ErrorCampo,
   Etiqueta,
   Formulario,
+  GrillaCampos,
   Panel,
+  PieFormulario,
   Selector,
   TituloSeccion,
 } from '../ui';
 
-const Columnas = styled.div`
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-`;
+const Columnas = GrillaCampos;
 
-const Botones = styled.div`
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-`;
+const Botones = PieFormulario;
 
 const VALORES_INICIALES = {
   nombre: '',

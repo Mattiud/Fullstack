@@ -7,20 +7,22 @@ import Login from './pages/Login';
 import Inicio from './pages/Inicio';
 import CambiarPassword from './pages/CambiarPassword';
 import NoAutorizado from './pages/NoAutorizado';
-import Usuarios from './pages/admin/Usuarios';
 import ListadoMenores from './pages/menores/ListadoMenores';
 import FichaMenor from './pages/menores/FichaMenor';
 import FormularioMenor from './pages/menores/FormularioMenor';
 import ListadoDiagnosticos from './pages/diagnosticos/ListadoDiagnosticos';
 import DetalleDiagnostico from './pages/diagnosticos/DetalleDiagnostico';
-import TiposDiagnostico from './pages/admin/TiposDiagnostico';
-import ConfiguracionInformes from './pages/admin/ConfiguracionInformes';
-import ListadoInformes from './pages/informes/ListadoInformes';
-import FormularioInforme from './pages/informes/FormularioInforme';
-import DatosProfesionales from './pages/DatosProfesionales';
 import ListadoSesiones from './pages/sesiones/ListadoSesiones';
-import FormularioSesion from './pages/sesiones/FormularioSesion';
-import CalendarioSesiones from './pages/sesiones/CalendarioSesiones';
+import {
+  Usuarios,
+  TiposDiagnostico,
+  ConfiguracionInformes,
+  ListadoInformes,
+  FormularioInforme,
+  DatosProfesionales,
+  FormularioSesion,
+  CalendarioSesiones,
+} from './paginasDiferidas';
 
 // Rutas para el enrutador de datos (necesario para avisar de cambios sin guardar).
 export const rutas = [

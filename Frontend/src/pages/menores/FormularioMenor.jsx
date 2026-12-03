@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import styled from 'styled-components';
 import { actualizarMenor, crearMenor, obtenerMenor } from '../../api/menores';
 import { erroresDeCampos, mensajeDeError } from '../../api/client';
 import { useNotificaciones } from '../../context/useNotificaciones';
@@ -27,22 +26,16 @@ import {
   CuerpoPanel,
   EncabezadoPanel,
   Formulario,
+  GrillaCampos,
   Panel,
+  PieFormulario,
   TextoAyuda,
   TituloSeccion,
 } from '../../components/ui';
 
-const Columnas = styled.div`
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-`;
+const Columnas = GrillaCampos;
 
-const Botones = styled.div`
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-`;
+const Botones = PieFormulario;
 
 const MAX_ANTECEDENTES = 5000;
 const CAMPOS_APODERADO = {

@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 import { MATRIZ_PERMISOS, PERMISOS_POR_ROL, ROLES } from '../../constants/auth';
-import { EncabezadoPanel, Panel, TituloSeccion } from '../ui';
+import { ContenedorTabla, EncabezadoPanel, Panel, TituloSeccion } from '../ui';
+import Icono from '../Icono';
 
 const TablaMatriz = styled.table`
   width: 100%;
@@ -8,31 +9,60 @@ const TablaMatriz = styled.table`
 
   th,
   td {
-    padding: 10px 12px;
-    border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+    padding: 12px 20px;
+    border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
     text-align: left;
   }
 
+  tbody tr:last-child th,
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  thead th,
+  thead td {
+    background: ${({ theme }) => theme.colores.superficieSuave};
+  }
+
   th[scope='col'] {
-    color: #777777;
-    font-weight: 400;
+    color: ${({ theme }) => theme.colores.textoSuave};
+    font-size: ${({ theme }) => theme.texto.sm};
+    font-weight: ${({ theme }) => theme.peso.semi};
     text-align: center;
   }
 
   th[scope='row'] {
-    font-weight: 400;
+    font-weight: ${({ theme }) => theme.peso.normal};
   }
 
   td {
     text-align: center;
   }
+
+  .icono {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+  }
+`;
+
+const Si = styled.span`
+  color: ${({ theme }) => theme.colores.exito};
+`;
+
+const No = styled.span`
+  color: ${({ theme }) => theme.colores.deshabilitado};
 `;
 
 function Marca({ permitido }) {
   return permitido ? (
-    <span aria-label="Permitido">✓</span>
+    <Si role="img" aria-label="Permitido">
+      <Icono nombre="confirmar" />
+    </Si>
   ) : (
-    <span aria-label="No permitido">—</span>
+    <No role="img" aria-label="No permitido">
+      —
+    </No>
   );
 }
 
@@ -42,34 +72,36 @@ export default function MatrizPermisos() {
       <EncabezadoPanel>
         <TituloSeccion id="titulo-matriz">Matriz de permisos</TituloSeccion>
       </EncabezadoPanel>
-      <TablaMatriz>
-        <thead>
-          <tr>
-            <td aria-hidden="true" />
-            <th scope="col">Admin</th>
-            <th scope="col">Psicoped.</th>
-          </tr>
-        </thead>
-        <tbody>
-          {MATRIZ_PERMISOS.map(({ accion, permiso }) => (
-            <tr key={permiso}>
-              <th scope="row">{accion}</th>
-              <td>
-                <Marca
-                  permitido={PERMISOS_POR_ROL[ROLES.ADMIN].includes(permiso)}
-                />
-              </td>
-              <td>
-                <Marca
-                  permitido={PERMISOS_POR_ROL[ROLES.PSICOPEDAGOGO].includes(
-                    permiso
-                  )}
-                />
-              </td>
+      <ContenedorTabla>
+        <TablaMatriz>
+          <thead>
+            <tr>
+              <td aria-hidden="true" />
+              <th scope="col">Admin</th>
+              <th scope="col">Psicoped.</th>
             </tr>
-          ))}
-        </tbody>
-      </TablaMatriz>
+          </thead>
+          <tbody>
+            {MATRIZ_PERMISOS.map(({ accion, permiso }) => (
+              <tr key={permiso}>
+                <th scope="row">{accion}</th>
+                <td>
+                  <Marca
+                    permitido={PERMISOS_POR_ROL[ROLES.ADMIN].includes(permiso)}
+                  />
+                </td>
+                <td>
+                  <Marca
+                    permitido={PERMISOS_POR_ROL[ROLES.PSICOPEDAGOGO].includes(
+                      permiso
+                    )}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </TablaMatriz>
+      </ContenedorTabla>
     </Panel>
   );
 }

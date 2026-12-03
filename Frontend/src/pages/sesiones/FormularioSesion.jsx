@@ -67,16 +67,6 @@ import {
 // Pantalla 1h de los mockups: registrar, consultar y editar la planificación de una
 // sesión. Sin el permiso de edición (administrador) se muestra en modo de solo lectura.
 
-const Migas = styled.nav`
-  padding: 12px 20px 0;
-  color: #777777;
-  font-size: 14px;
-
-  a {
-    color: inherit;
-  }
-`;
-
 const Acciones = styled.div`
   display: flex;
   gap: 10px;
@@ -86,7 +76,7 @@ const Acciones = styled.div`
 
 const Columnas = styled.div`
   display: grid;
-  gap: 20px;
+  gap: ${({ theme }) => theme.espacio[6]};
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
   align-items: start;
 
@@ -123,7 +113,7 @@ const Contexto = styled.dl`
   margin: 0;
   display: grid;
   gap: 8px;
-  font-size: 15px;
+  font-size: ${({ theme }) => theme.texto.base};
 
   dt {
     font-weight: 700;
@@ -131,7 +121,7 @@ const Contexto = styled.dl`
 
   dd {
     margin: 0 0 4px;
-    color: #555555;
+    color: ${({ theme }) => theme.colores.textoSuave};
     white-space: pre-wrap;
   }
 `;
@@ -164,10 +154,10 @@ const Logros = styled.ul`
 const Aviso = styled.p`
   margin: 0;
   padding: 8px 10px;
-  border: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
-  border-radius: 3px;
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  border-radius: ${({ theme }) => theme.radioControl};
   color: ${({ theme }) => theme.colores.textoSuave};
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const MENSAJE_BORRADOR_VACIO =
@@ -590,24 +580,32 @@ export default function FormularioSesion() {
 
   return (
     <>
-      <Migas aria-label="Ruta">
-        {menor ? (
+      <EncabezadoPagina
+        migas={
           <>
-            <Link to="/menores">Menores</Link> ›{' '}
-            <Link to={rutaVolver}>{menor.nombre}</Link> › Sesión
+            {menor ? (
+              <>
+                <Link to="/menores">Menores</Link> ›{' '}
+                <Link to={rutaVolver}>{menor.nombre}</Link> › Sesión
+              </>
+            ) : (
+              <>
+                <Link to="/sesiones">Sesiones</Link> › Nueva sesión
+              </>
+            )}
           </>
-        ) : (
+        }
+        titulo={titulo}
+        complemento={
           <>
-            <Link to="/sesiones">Sesiones</Link> › Nueva sesión
+            <ChipEstadoSesion estado={estadoActual} />
+            {sesion?.asistencia && (
+              <ChipAsistencia asistencia={sesion.asistencia} />
+            )}
           </>
-        )}
-      </Migas>
-      <EncabezadoPagina titulo={titulo}>
+        }
+      >
         <Acciones>
-          <ChipEstadoSesion estado={estadoActual} />
-          {sesion?.asistencia && (
-            <ChipAsistencia asistencia={sesion.asistencia} />
-          )}
           {!soloLectura && (
             <>
               <Boton

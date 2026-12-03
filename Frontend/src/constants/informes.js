@@ -148,6 +148,14 @@ export const AYUDA_LISTAS =
 export const LETRAS = 'abcdefghijklmnopqrstuvwxyz';
 
 // Estado del PDF de un informe, a partir del resumen que entrega el backend.
+// Tono del chip de estado (components/ui.js Chip): borrador sin PDF, PDF que ya
+// no refleja el contenido guardado y PDF al día.
+export function tonoEstadoInforme({ ultimoPdf, pdfDesactualizado }) {
+  if (!ultimoPdf) return 'advertencia';
+  if (pdfDesactualizado) return 'info';
+  return 'exito';
+}
+
 export function estadoInforme({ ultimoPdf, pdfDesactualizado }) {
   if (!ultimoPdf) return 'Borrador';
   if (pdfDesactualizado) return 'Modificado después del PDF';

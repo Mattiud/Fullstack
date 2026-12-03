@@ -6,18 +6,20 @@ import Icono from '../Icono';
 
 const Zona = styled.div`
   border: 1.5px dashed
-    ${({ theme, $activa }) => ($activa ? theme.colores.primario : '#b5b5b5')};
+    ${({ theme, $activa }) =>
+      $activa ? theme.colores.primario : theme.colores.bordeTarjeta};
   background: ${({ theme, $activa }) =>
-    $activa
-      ? theme.colores.lateral
-      : 'repeating-linear-gradient(45deg, #ececec, #ececec 5px, #f7f7f6 5px, #f7f7f6 11px)'};
+    $activa ? theme.colores.lateral : theme.colores.superficieSuave};
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
   border-radius: ${({ theme }) => theme.radio};
-  padding: 18px;
+  padding: ${({ theme }) => theme.espacio[6]};
   display: grid;
   justify-items: center;
   gap: 8px;
   text-align: center;
-  color: #6b6b6b;
+  color: ${({ theme }) => theme.colores.textoSuave};
 `;
 
 // Zona "arrastrar archivos aquí" del mockup 1f, con selector de archivo accesible.

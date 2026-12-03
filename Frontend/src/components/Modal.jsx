@@ -11,11 +11,16 @@ const Fondo = styled.div`
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: rgba(43, 35, 40, 0.35);
+  background: ${({ theme }) => theme.overlay};
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: ${({ theme }) => theme.espacio[4]};
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    align-items: flex-end;
+    padding: 0;
+  }
 `;
 
 const Cuadro = styled.div`
@@ -24,35 +29,58 @@ const Cuadro = styled.div`
   display: flex;
   flex-direction: column;
   background: ${({ theme }) => theme.colores.superficie};
-  border: 2px solid ${({ theme }) => theme.colores.primario};
-  border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  border-radius: ${({ theme }) => theme.radio};
+  box-shadow: ${({ theme }) => theme.sombraElevada};
+  overflow: hidden;
+
+  &:focus {
+    outline: none;
+  }
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    max-height: 94dvh;
+    border-radius: ${({ theme }) => `${theme.radio} ${theme.radio} 0 0`};
+  }
 `;
 
 const Cabecera = styled.div`
-  padding: 14px 18px;
-  border-bottom: 2px solid ${({ theme }) => theme.colores.primario};
+  flex: none;
+  min-height: 60px;
+  padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[3]} ${theme.espacio[3]} ${theme.espacio[6]}`};
+  border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: ${({ theme }) => theme.espacio[3]};
 
   h2 {
     margin: 0;
-    font-size: 19px;
+    font-size: ${({ theme }) => theme.texto.md};
+    font-weight: ${({ theme }) => theme.peso.semi};
+  }
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding-left: ${({ theme }) => theme.espacio[4]};
   }
 `;
 
 const Contenido = styled.div`
-  padding: 18px;
+  padding: ${({ theme }) => theme.espacio[6]};
   overflow-y: auto;
+  overscroll-behavior: contain;
+
+  @media (max-width: ${({ theme }) => theme.movil}) {
+    padding: ${({ theme }) => theme.espacio[4]};
+  }
 `;
 
 const Pie = styled.div`
-  padding: 11px 18px;
-  border-top: 1.5px dashed #bbbbbb;
-  color: #777777;
-  font-size: 14px;
+  flex: none;
+  padding: ${({ theme }) => `${theme.espacio[3]} ${theme.espacio[6]}`};
+  border-top: 1px solid ${({ theme }) => theme.colores.bordeSuave};
+  background: ${({ theme }) => theme.colores.superficieSuave};
+  color: ${({ theme }) => theme.colores.textoSuave};
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const ENFOCABLES =

@@ -29,6 +29,7 @@ import {
   MENSAJES_OBLIGATORIO,
   SECCIONES_FORMULARIO,
   estadoInforme,
+  tonoEstadoInforme,
 } from '../../constants/informes';
 import { edadCronologica, formatearEdadCronologica } from '../../utils/edad';
 import {
@@ -72,16 +73,6 @@ const VisorPdf = lazy(() => import('../../components/documentos/VisorPdf'));
 // profesional lo redacta el psicopedagogo. El sistema no completa, interpreta ni
 // calcula resultados: solo organiza, guarda y exporta lo ingresado.
 
-const Migas = styled.nav`
-  padding: 12px 20px 0;
-  color: #777777;
-  font-size: 14px;
-
-  a {
-    color: inherit;
-  }
-`;
-
 const Acciones = styled.div`
   display: flex;
   gap: 10px;
@@ -91,8 +82,8 @@ const Acciones = styled.div`
 
 const Distribucion = styled.div`
   display: grid;
-  gap: 20px;
-  grid-template-columns: 240px minmax(0, 1fr);
+  gap: ${({ theme }) => theme.espacio[6]};
+  grid-template-columns: 248px minmax(0, 1fr);
   align-items: start;
 
   @media (max-width: ${({ theme }) => theme.movil}) {
@@ -102,19 +93,24 @@ const Distribucion = styled.div`
 
 const Indice = styled.nav`
   position: sticky;
-  top: 16px;
+  top: ${({ theme }) => theme.espacio[6]};
+
+  @media (max-width: ${({ theme }) => theme.tabletVertical}) {
+    top: 80px;
+  }
   display: grid;
   gap: 2px;
-  border: 1.5px solid ${({ theme }) => theme.colores.bordeTarjeta};
+  padding: ${({ theme }) => theme.espacio[2]};
+  border: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   border-radius: ${({ theme }) => theme.radio};
-  padding: 6px 0;
   background: ${({ theme }) => theme.colores.superficie};
+  box-shadow: ${({ theme }) => theme.sombraPanel};
 
   @media (max-width: ${({ theme }) => theme.movil}) {
     position: static;
     display: flex;
     overflow-x: auto;
-    padding: 4px;
+    scrollbar-width: thin;
   }
 `;
 
@@ -124,15 +120,17 @@ const OpcionIndice = styled.button`
   gap: 8px;
   width: 100%;
   text-align: left;
-  padding: 7px 12px;
+  min-height: 38px;
+  padding: 8px 12px;
   border: none;
-  border-left: 4px solid
-    ${({ theme, $activa }) => ($activa ? theme.colores.primario : 'transparent')};
+  border-radius: ${({ theme }) => theme.radioControl};
   background: ${({ theme, $activa }) =>
     $activa ? theme.colores.lateralActivo : 'transparent'};
-  font-weight: ${({ $activa }) => ($activa ? 700 : 400)};
-  color: inherit;
-  font-size: 14px;
+  font-weight: ${({ theme, $activa }) =>
+    $activa ? theme.peso.semi : theme.peso.normal};
+  color: ${({ theme, $activa }) =>
+    $activa ? theme.colores.primarioOscuro : theme.colores.texto};
+  font-size: ${({ theme }) => theme.texto.sm};
   ${estadosInteractivos}
 
   &:hover {
@@ -156,30 +154,36 @@ const OpcionIndice = styled.button`
 
 const Marca = styled.span`
   margin-left: auto;
-  font-weight: 700;
+  display: inline-flex;
+  flex: none;
   color: ${({ theme, $tipo }) =>
     $tipo === 'error' ? theme.colores.error : theme.colores.exito};
+
+  .icono {
+    width: 16px;
+    height: 16px;
+  }
 `;
 
 const Separador = styled.hr`
   border: none;
-  border-top: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  border-top: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   margin: 4px 0;
   width: 100%;
 `;
 
 const CuerpoSeccion = styled(CuerpoPanel)`
   display: grid;
-  gap: 14px;
+  gap: ${({ theme }) => theme.espacio[5]};
 `;
 
 const NavegacionPasos = styled.div`
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: ${({ theme }) => theme.espacio[3]};
   flex-wrap: wrap;
-  padding-top: 6px;
-  border-top: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+  padding-top: ${({ theme }) => theme.espacio[5]};
+  border-top: 1px solid ${({ theme }) => theme.colores.bordeSuave};
 `;
 
 const DatosMenor = styled.dl`
@@ -189,13 +193,14 @@ const DatosMenor = styled.dl`
   gap: 10px 16px;
 
   dt {
-    font-size: 14px;
+    font-size: ${({ theme }) => theme.texto.sm};
     color: ${({ theme }) => theme.colores.textoSuave};
   }
 
   dd {
     margin: 2px 0 0;
-    font-weight: 700;
+    font-weight: ${({ theme }) => theme.peso.semi};
+    font-variant-numeric: tabular-nums;
   }
 `;
 
@@ -216,7 +221,7 @@ const ListaVersiones = styled.ul`
     display: grid;
     gap: 2px;
     padding-bottom: 10px;
-    border-bottom: 1.5px dashed ${({ theme }) => theme.colores.bordeSuave};
+    border-bottom: 1px solid ${({ theme }) => theme.colores.bordeSuave};
   }
 
   li:last-child {
@@ -230,17 +235,17 @@ const AccionesVersion = styled(GrupoAcciones)``;
 const Aviso = styled.p`
   margin: 0;
   padding: 9px 12px;
-  border-radius: 4px;
-  border: 1.5px solid ${({ theme }) => theme.colores.advertenciaBorde};
+  border-radius: ${({ theme }) => theme.radioControl};
+  border: 1px solid ${({ theme }) => theme.colores.advertenciaBorde};
   background: ${({ theme }) => theme.colores.advertenciaFondo};
   color: ${({ theme }) => theme.colores.advertencia};
-  font-size: 14px;
+  font-size: ${({ theme }) => theme.texto.sm};
 `;
 
 const MarcoPdf = styled.div`
   height: min(70vh, 640px);
   overflow: auto;
-  background: #f5e6ec;
+  background: ${({ theme }) => theme.colores.superficieSuave};
   padding: 12px;
   border-radius: ${({ theme }) => theme.radio};
 `;
@@ -957,21 +962,31 @@ export default function FormularioInforme() {
 
   return (
     <>
-      <Migas aria-label="Ruta">
-        {menor ? (
+      <EncabezadoPagina
+        migas={
           <>
-            <Link to="/menores">Menores</Link> ›{' '}
-            <Link to={rutaVolver}>{menor.nombre}</Link> › Informe
+            {menor ? (
+              <>
+                <Link to="/menores">Menores</Link> ›{' '}
+                <Link to={rutaVolver}>{menor.nombre}</Link> › Informe
+              </>
+            ) : (
+              <>
+                <Link to="/informes">Informes</Link> › Nuevo informe
+              </>
+            )}
           </>
-        ) : (
-          <>
-            <Link to="/informes">Informes</Link> › Nuevo informe
-          </>
-        )}
-      </Migas>
-      <EncabezadoPagina titulo={titulo}>
+        }
+        titulo={titulo}
+        complemento={
+          informe && (
+            <Chip $tono={tonoEstadoInforme(informe)}>
+              {estadoInforme(informe)}
+            </Chip>
+          )
+        }
+      >
         <Acciones>
-          {informe && <Chip>{estadoInforme(informe)}</Chip>}
           <Boton
             type="button"
             $variante="secundario"
@@ -1052,11 +1067,13 @@ export default function FormularioInforme() {
                     >
                       {s.id === 'pdfs' ? s.titulo : `${i + 1}. ${s.titulo}`}
                       {estado === 'completa' && (
-                        <Marca aria-hidden="true">✓</Marca>
+                        <Marca aria-hidden="true">
+                          <Icono nombre="confirmar" />
+                        </Marca>
                       )}
                       {estado === 'error' && (
                         <Marca $tipo="error" aria-hidden="true">
-                          !
+                          <Icono nombre="advertencia" />
                         </Marca>
                       )}
                       {estado && (

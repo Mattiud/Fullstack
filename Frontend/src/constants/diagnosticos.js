@@ -9,6 +9,12 @@ export const NOMBRES_ESTADOS_DIAGNOSTICO = {
   [ESTADOS_DIAGNOSTICO.VIGENTE]: 'Vigente',
 };
 
+// Tono del chip de estado (components/ui.js Chip).
+export const TONOS_ESTADO_DIAGNOSTICO = {
+  [ESTADOS_DIAGNOSTICO.BORRADOR]: 'advertencia',
+  [ESTADOS_DIAGNOSTICO.VIGENTE]: 'exito',
+};
+
 export const LIMITES_DIAGNOSTICO = {
   tipo: 150,
   instrumento: 200,

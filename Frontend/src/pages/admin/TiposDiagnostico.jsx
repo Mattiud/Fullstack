@@ -246,7 +246,7 @@ export default function TiposDiagnostico() {
             )}
             {tipos?.length > 0 && (
               <ContenedorTabla>
-                <Tabla>
+                <Tabla $apilable>
                   <thead>
                     <tr>
                       <th scope="col">Nombre</th>
@@ -259,7 +259,7 @@ export default function TiposDiagnostico() {
                   <tbody>
                     {tipos.map((tipo) => (
                       <tr key={tipo._id}>
-                        <td>
+                        <td data-label="Nombre">
                           {edicion?.id === tipo._id ? (
                             <EdicionNombre>
                               <Entrada
@@ -288,10 +288,12 @@ export default function TiposDiagnostico() {
                             tipo.nombre
                           )}
                         </td>
-                        <td>
-                          <Chip>{tipo.activo ? 'Activa' : 'Inactiva'}</Chip>
+                        <td data-label="Estado">
+                          <Chip $tono={tipo.activo ? 'exito' : 'neutro'}>
+                            {tipo.activo ? 'Activa' : 'Inactiva'}
+                          </Chip>
                         </td>
-                        <td>
+                        <td data-label="">
                           <Acciones>
                             {edicion?.id === tipo._id ? (
                               <>
