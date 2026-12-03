@@ -37,7 +37,7 @@ Es una herramienta hecha a la medida de la práctica psicopedagógica, no un sof
 - **Flujo de trabajo:** el profesional registra la ficha del menor y del apoderado, registra diagnósticos (borrador o vigente, con versiones), planifica sesiones en un calendario y completa el registro posterior a la sesión (asistencia, logro de objetivos, observaciones). Luego elabora el informe psicopedagógico por secciones y genera versiones inmutables en PDF.
 - **Documentos externos:** se adjuntan al expediente y se pueden importar informes PDF elaborados fuera de la plataforma.
 - **Administrador:** gestiona usuarios, asigna profesionales a los menores y define el encabezado, el pie y el logo de los informes.
-- **Sesión:** se cierra tras 12 horas de inactividad.
+- **Sesión:** se cierra tras 20 minutos de inactividad (configurable entre 15 y 30 con `SESION_INACTIVIDAD_MINUTOS` en el backend).
 - **Idioma y formatos:** español de Chile, con fechas DD/MM/AAAA y RUT chileno.
 - **Desarrollo:** individual con Kanban. La validación se hace con los casos de prueba T01–T12 del documento del proyecto.
 

@@ -24,16 +24,25 @@ function setSessionCookie(res, user) {
     ...cookieOptions,
     maxAge: config.inactividadMaximaMs,
   });
-  const vence = new Date(jwt.decode(token).exp * 1000);
-  res.set(ENCABEZADO_VENCIMIENTO, vence.toISOString());
-  return vence;
+  return informarSesion(res, jwt.decode(token));
 }
 
-// Encabezados del control de inactividad: el de la respuesta informa el vencimiento
-// vigente; el de la solicitud marca las comprobaciones automáticas del cliente, que no
-// cuentan como actividad.
+// Encabezados del control de inactividad. En la respuesta: el vencimiento vigente y el
+// instante desde el que una actividad renueva la sesión; con ellos el cliente programa
+// sus comprobaciones sin conocer la duración configurada. En la solicitud: la marca de
+// las comprobaciones automáticas del cliente, que no cuentan como actividad.
 const ENCABEZADO_VENCIMIENTO = 'X-Sesion-Vence';
+const ENCABEZADO_RENOVABLE = 'X-Sesion-Renovable';
 const ENCABEZADO_AUTOMATICA = 'x-solicitud-automatica';
+
+// Informa el estado de la sesión del token indicado. Devuelve su vencimiento.
+function informarSesion(res, payload) {
+  const vence = new Date(payload.exp * 1000);
+  const renovable = new Date(payload.iat * 1000 + config.renovacionMinimaMs);
+  res.set(ENCABEZADO_VENCIMIENTO, vence.toISOString());
+  res.set(ENCABEZADO_RENOVABLE, renovable.toISOString());
+  return vence;
+}
 
 function esSolicitudAutomatica(req) {
   return req.get(ENCABEZADO_AUTOMATICA) === '1';
@@ -71,7 +80,9 @@ function serializeUser(user) {
 module.exports = {
   SESSION_COOKIE,
   ENCABEZADO_VENCIMIENTO,
+  ENCABEZADO_RENOVABLE,
   setSessionCookie,
+  informarSesion,
   esSolicitudAutomatica,
   clearSessionCookie,
   readSessionToken,

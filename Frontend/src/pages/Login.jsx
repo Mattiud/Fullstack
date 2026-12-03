@@ -202,8 +202,7 @@ export default function Login() {
           <TituloLogin>Iniciar sesión</TituloLogin>
           {motivoCierre === 'inactividad' && (
             <AvisoSesion $tipo="advertencia" role="status">
-              Su sesión se cerró tras 12 horas de inactividad. Inicie sesión
-              nuevamente.
+              Su sesión se cerró por inactividad. Inicie sesión nuevamente.
             </AvisoSesion>
           )}
           <Formulario onSubmit={handleSubmit} noValidate>

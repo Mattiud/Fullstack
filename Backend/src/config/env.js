@@ -32,13 +32,23 @@ if (!Number.isFinite(documentosMaxMb) || documentosMaxMb <= 0 || documentosMaxMb
   throw new Error('DOCUMENTOS_MAX_MB debe ser un número entre 1 y 25');
 }
 
-const UNA_HORA_MS = 60 * 60 * 1000;
-// La sesión se cierra tras 12 h sin actividad: cada actividad del usuario vuelve a
-// emitir el token y la cookie con 12 h más (utils/session.js, middleware/authenticate.js).
-const INACTIVIDAD_MAXIMA_MS = 12 * UNA_HORA_MS;
-// La renovación ocurre como máximo una vez por hora; por eso el cierre se produce entre
-// 11 y 12 h después de la última actividad.
-const RENOVACION_MINIMA_MS = UNA_HORA_MS;
+const UN_MINUTO_MS = 60 * 1000;
+// Cierre de sesión por inactividad: único lugar donde se define su duración. El
+// frontend no la replica; la conoce por los encabezados de cada respuesta
+// (utils/session.js). Cada actividad del usuario vuelve a emitir el token y la cookie
+// con este plazo completo (middleware/authenticate.js).
+const sesionInactividadMinutos = Number(process.env.SESION_INACTIVIDAD_MINUTOS ?? 20);
+if (
+  !Number.isInteger(sesionInactividadMinutos) ||
+  sesionInactividadMinutos < 15 ||
+  sesionInactividadMinutos > 30
+) {
+  throw new Error('SESION_INACTIVIDAD_MINUTOS debe ser un número entero entre 15 y 30');
+}
+const INACTIVIDAD_MAXIMA_MS = sesionInactividadMinutos * UN_MINUTO_MS;
+// La renovación ocurre como máximo una vez por minuto; por eso el cierre se produce
+// entre N − 1 y N minutos después de la última actividad.
+const RENOVACION_MINIMA_MS = UN_MINUTO_MS;
 
 module.exports = {
   env: NODE_ENV,

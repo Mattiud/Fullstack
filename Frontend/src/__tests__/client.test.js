@@ -1,5 +1,9 @@
 import { AxiosError } from 'axios';
-import client, { mensajeDeError, setUnauthorizedHandler } from '../api/client';
+import client, {
+  mensajeDeError,
+  setUnauthorizedHandler,
+  setVencimientoHandler,
+} from '../api/client';
 
 // Simula respuestas del servidor sin realizar solicitudes reales.
 function responderCon(status) {
@@ -56,6 +60,24 @@ describe('Cliente de la API', () => {
     await expect(client.get('/menores')).rejects.toBeInstanceOf(AxiosError);
     expect(handler).toHaveBeenCalledTimes(2);
     expect(handler).toHaveBeenCalledWith('SESION_EXPIRADA');
+  });
+
+  test('informa el vencimiento y el instante de renovación que envía el servidor', async () => {
+    const handler = jest.fn();
+    setVencimientoHandler(handler);
+    const vence = '2026-12-03T15:20:00.000Z';
+    const renovable = '2026-12-03T15:01:00.000Z';
+    client.defaults.adapter = async (config) => ({
+      data: {},
+      status: 200,
+      statusText: 'OK',
+      headers: { 'x-sesion-vence': vence, 'x-sesion-renovable': renovable },
+      config,
+    });
+
+    await client.get('/menores');
+    expect(handler).toHaveBeenCalledWith({ vence, renovable });
+    setVencimientoHandler(null);
   });
 
   test('un 403 no cierra la sesión', async () => {

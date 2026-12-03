@@ -8,7 +8,7 @@ const {
   clearSessionCookie,
   setSessionCookie,
   esSolicitudAutomatica,
-  ENCABEZADO_VENCIMIENTO,
+  informarSesion,
 } = require('../utils/session');
 
 function motivoRechazo(user, payload) {
@@ -61,16 +61,11 @@ function authenticate({ auditarSinSesion = true } = {}) {
     }
 
     // Cierre por inactividad: una solicitud del usuario renueva la sesión (como máximo
-    // una vez por hora); las comprobaciones automáticas del cliente no la renuevan.
+    // una vez por minuto); las comprobaciones automáticas del cliente no la renuevan.
     const renovar =
       !esSolicitudAutomatica(req) &&
       Date.now() - payload.iat * 1000 >= config.renovacionMinimaMs;
-    if (renovar) {
-      req.sesionVence = setSessionCookie(res, user);
-    } else {
-      req.sesionVence = new Date(payload.exp * 1000);
-      res.set(ENCABEZADO_VENCIMIENTO, req.sesionVence.toISOString());
-    }
+    req.sesionVence = renovar ? setSessionCookie(res, user) : informarSesion(res, payload);
 
     req.user = user;
     next();

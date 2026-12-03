@@ -18,7 +18,8 @@ export function setUnauthorizedHandler(handler) {
   onUnauthorized = handler;
 }
 
-// Recibe el vencimiento vigente de la sesión que informa el servidor en cada respuesta.
+// Recibe { vence, renovable } que informa el servidor en cada respuesta autenticada: el
+// vencimiento vigente de la sesión y el instante desde el que una actividad la renueva.
 export function setVencimientoHandler(handler) {
   onVencimiento = handler;
 }
@@ -29,13 +30,16 @@ export const SOLICITUD_AUTOMATICA = { 'X-Solicitud-Automatica': '1' };
 
 const RUTAS_SIN_AVISO = ['/auth/login', '/auth/me'];
 
-// Comunica un vencimiento informado por el servidor (se exporta para las pruebas).
-export function registrarVencimiento(vence) {
-  if (vence) onVencimiento?.(vence);
+// Comunica el estado de la sesión informado por el servidor (se exporta para las pruebas).
+export function registrarVencimiento(vence, renovable) {
+  if (vence) onVencimiento?.({ vence, renovable });
 }
 
 function informarVencimiento(response) {
-  registrarVencimiento(response?.headers?.['x-sesion-vence']);
+  registrarVencimiento(
+    response?.headers?.['x-sesion-vence'],
+    response?.headers?.['x-sesion-renovable']
+  );
 }
 
 client.interceptors.response.use(

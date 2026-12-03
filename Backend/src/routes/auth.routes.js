@@ -21,7 +21,8 @@ const router = express.Router();
 router.post('/login', loginIpLimiter, loginCuentaLimiter, login);
 router.post('/logout', logout);
 router.get('/me', authenticate({ auditarSinSesion: false }), me);
-// Actividad en la pantalla: mantiene abierta la sesión (cierre tras 12 h de inactividad).
+// Actividad en la pantalla: mantiene abierta la sesión (cierre por inactividad,
+// SESION_INACTIVIDAD_MINUTOS en config/env.js).
 router.post('/actividad', authenticate(), registrarActividad);
 router.post('/password', authenticate(), cambioPasswordLimiter, cambiarPassword);
 // Datos para el pie de los informes PDF: solo quien emite informes, sobre su propia cuenta.

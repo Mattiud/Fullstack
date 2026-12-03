@@ -2,6 +2,7 @@ const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const User = require('../src/models/User');
 const { ROLES } = require('../src/config/roles');
+const config = require('../src/config/env');
 const {
   app,
   PASSWORD,
@@ -42,19 +43,23 @@ describe('POST /api/auth/login', () => {
   });
 
   test.each([ROLES.ADMIN, ROLES.PSICOPEDAGOGO])(
-    'la sesión de %s dura 12 horas (token y cookie)',
+    'la sesión de %s dura el tiempo de inactividad configurado (token y cookie)',
     async (rol) => {
       const user = await crearUsuario({ rol });
       const res = await request(app)
         .post('/api/auth/login')
         .send({ email: user.email, password: PASSWORD });
 
-      const doceHoras = 12 * 60 * 60;
+      const duracion = config.inactividadMaximaMs / 1000;
       const cookie = cookieDeSesion(res);
-      expect(cookie).toMatch(new RegExp(`Max-Age=${doceHoras}(;|$)`));
+      expect(cookie).toMatch(new RegExp(`Max-Age=${duracion}(;|$)`));
       const token = cookie.split(';')[0].split('=')[1];
       const { iat, exp } = jwt.decode(token);
-      expect(exp - iat).toBe(doceHoras);
+      expect(exp - iat).toBe(duracion);
+      expect(res.headers['x-sesion-vence']).toBe(new Date(exp * 1000).toISOString());
+      expect(res.headers['x-sesion-renovable']).toBe(
+        new Date(iat * 1000 + config.renovacionMinimaMs).toISOString()
+      );
     }
   );
 
@@ -193,12 +198,48 @@ describe('Sesión', () => {
   });
 });
 
-describe('Cierre de sesión por inactividad (12 h)', () => {
-  const HORA = 60 * 60;
-  const DOCE_HORAS = 12 * HORA;
+describe('Configuración del tiempo de inactividad', () => {
+  const original = process.env.SESION_INACTIVIDAD_MINUTOS;
+  afterEach(() => {
+    if (original === undefined) delete process.env.SESION_INACTIVIDAD_MINUTOS;
+    else process.env.SESION_INACTIVIDAD_MINUTOS = original;
+  });
+
+  function cargarConfig(valor) {
+    if (valor === undefined) delete process.env.SESION_INACTIVIDAD_MINUTOS;
+    else process.env.SESION_INACTIVIDAD_MINUTOS = valor;
+    let cargada;
+    jest.isolateModules(() => {
+      cargada = require('../src/config/env');
+    });
+    return cargada;
+  }
+
+  test('por defecto cierra tras 20 minutos y renueva como máximo una vez por minuto', () => {
+    const cargada = cargarConfig(undefined);
+    expect(cargada.inactividadMaximaMs).toBe(20 * 60 * 1000);
+    expect(cargada.renovacionMinimaMs).toBe(60 * 1000);
+  });
+
+  test.each(['15', '30'])('acepta %s minutos', (valor) => {
+    expect(cargarConfig(valor).inactividadMaximaMs).toBe(Number(valor) * 60 * 1000);
+  });
+
+  test.each(['10', '14', '31', '720', '20.5', 'abc', ''])(
+    'rechaza el valor «%s» al iniciar el servidor',
+    (valor) => {
+      expect(() => cargarConfig(valor)).toThrow(/SESION_INACTIVIDAD_MINUTOS/);
+    }
+  );
+});
+
+describe('Cierre de sesión por inactividad', () => {
+  const MINUTO = 60;
+  const DURACION = config.inactividadMaximaMs / 1000;
+  const RENOVACION = config.renovacionMinimaMs / 1000;
 
   // Token firmado como lo emite el servidor, con la antigüedad indicada.
-  function tokenEmitidoHace(user, segundos, duracion = DOCE_HORAS) {
+  function tokenEmitidoHace(user, segundos, duracion = DURACION) {
     const iat = Math.floor(Date.now() / 1000) - segundos;
     return jwt.sign({ sv: user.versionSesion, iat, exp: iat + duracion }, process.env.JWT_SECRET, {
       subject: String(user._id),
@@ -213,20 +254,24 @@ describe('Cierre de sesión por inactividad (12 h)', () => {
   }
 
   test.each([ROLES.ADMIN, ROLES.PSICOPEDAGOGO])(
-    'la actividad de %s renueva la sesión por 12 h más desde ese momento',
+    'la actividad de %s renueva la sesión por el plazo completo desde ese momento',
     async (rol) => {
       const user = await crearUsuario({ rol });
-      const anterior = tokenEmitidoHace(user, 2 * HORA);
+      // Usuario trabajando: su última renovación fue hace 2 minutos.
+      const anterior = tokenEmitidoHace(user, 2 * MINUTO);
 
       const res = await request(app).get('/api/menores').set('Cookie', conCookie(anterior));
       expect(res.status).toBe(200);
       const renovado = tokenDe(res);
       expect(renovado).toBeTruthy();
-      const { exp } = jwt.decode(renovado);
+      const { iat, exp } = jwt.decode(renovado);
       const ahora = Math.floor(Date.now() / 1000);
-      expect(exp).toBeGreaterThanOrEqual(ahora + DOCE_HORAS - 5);
-      expect(cookieDeSesion(res)).toMatch(new RegExp(`Max-Age=${DOCE_HORAS}(;|$)`));
+      expect(exp).toBeGreaterThanOrEqual(ahora + DURACION - 5);
+      expect(cookieDeSesion(res)).toMatch(new RegExp(`Max-Age=${DURACION}(;|$)`));
       expect(res.headers['x-sesion-vence']).toBe(new Date(exp * 1000).toISOString());
+      expect(res.headers['x-sesion-renovable']).toBe(
+        new Date((iat + RENOVACION) * 1000).toISOString()
+      );
 
       // El token renovado sigue dando acceso.
       expect(
@@ -235,20 +280,37 @@ describe('Cierre de sesión por inactividad (12 h)', () => {
     }
   );
 
-  test('se renueva como máximo una vez por hora', async () => {
+  test('trabajar más tiempo que el plazo de inactividad no cierra la sesión', async () => {
     const user = await crearUsuario();
-    const reciente = tokenEmitidoHace(user, 59 * 60);
+    // Sesión iniciada hace casi todo el plazo; el usuario sigue usando el sistema y
+    // cada solicitud la extiende.
+    let token = tokenEmitidoHace(user, DURACION - 30);
+    const res = await request(app).get('/api/menores').set('Cookie', conCookie(token));
+    expect(res.status).toBe(200);
+    token = tokenDe(res);
+    const { iat, exp } = jwt.decode(token);
+    expect(exp - iat).toBe(DURACION);
+    expect(
+      (await request(app).get('/api/informes').set('Cookie', conCookie(token))).status
+    ).toBe(200);
+  });
+
+  test('se renueva como máximo una vez por minuto', async () => {
+    const user = await crearUsuario();
+    const reciente = tokenEmitidoHace(user, RENOVACION - 10);
     const res = await request(app).get('/api/menores').set('Cookie', conCookie(reciente));
     expect(res.status).toBe(200);
     expect(tokenDe(res)).toBeNull();
-    expect(res.headers['x-sesion-vence']).toBe(
-      new Date(jwt.decode(reciente).exp * 1000).toISOString()
+    const { iat, exp } = jwt.decode(reciente);
+    expect(res.headers['x-sesion-vence']).toBe(new Date(exp * 1000).toISOString());
+    expect(res.headers['x-sesion-renovable']).toBe(
+      new Date((iat + RENOVACION) * 1000).toISOString()
     );
   });
 
   test('las comprobaciones automáticas no cuentan como actividad', async () => {
     const user = await crearUsuario();
-    const anterior = tokenEmitidoHace(user, 5 * HORA);
+    const anterior = tokenEmitidoHace(user, 5 * MINUTO);
     const res = await request(app)
       .get('/api/auth/me')
       .set('Cookie', conCookie(anterior))
@@ -260,26 +322,45 @@ describe('Cierre de sesión por inactividad (12 h)', () => {
     expect(res.headers['x-sesion-vence']).toBe(vence);
   });
 
-  test('tras 12 h sin actividad el backend rechaza la sesión', async () => {
-    const user = await crearUsuario({ rol: ROLES.PSICOPEDAGOGO });
-    const vencido = tokenEmitidoHace(user, DOCE_HORAS + 60);
-    for (const ruta of ['/api/menores', '/api/auth/me', '/api/informes']) {
-      const res = await request(app).get(ruta).set('Cookie', conCookie(vencido));
-      expect(res.status).toBe(401);
-      expect(res.body.codigo).toBe('SESION_EXPIRADA');
-      expect(cookieDeSesion(res)).toMatch(/Expires=Thu, 01 Jan 1970/);
+  test.each([ROLES.ADMIN, ROLES.PSICOPEDAGOGO])(
+    'tras el plazo sin actividad el backend rechaza la sesión de %s',
+    async (rol) => {
+      const user = await crearUsuario({ rol });
+      const vencido = tokenEmitidoHace(user, DURACION + 60);
+      for (const ruta of ['/api/menores', '/api/auth/me', '/api/informes']) {
+        const res = await request(app).get(ruta).set('Cookie', conCookie(vencido));
+        expect(res.status).toBe(401);
+        expect(res.body.codigo).toBe('SESION_EXPIRADA');
+        expect(cookieDeSesion(res)).toMatch(/Expires=Thu, 01 Jan 1970/);
+      }
+      // Ni una solicitud automática ni un aviso de actividad reviven la sesión.
+      const automatica = await request(app)
+        .get('/api/auth/me')
+        .set('Cookie', conCookie(vencido))
+        .set('X-Solicitud-Automatica', '1');
+      expect(automatica.status).toBe(401);
+      const actividad = await request(app)
+        .post('/api/auth/actividad')
+        .set('Cookie', conCookie(vencido));
+      expect(actividad.status).toBe(401);
+      expect(tokenDe(actividad)).toBe('');
     }
-    // Una solicitud automática tampoco revive la sesión.
-    const automatica = await request(app)
-      .get('/api/auth/me')
-      .set('Cookie', conCookie(vencido))
-      .set('X-Solicitud-Automatica', '1');
-    expect(automatica.status).toBe(401);
+  );
+
+  test('tras vencer, un nuevo inicio de sesión funciona con normalidad', async () => {
+    const user = await crearUsuario();
+    const vencido = tokenEmitidoHace(user, DURACION + 60);
+    expect(
+      (await request(app).get('/api/menores').set('Cookie', conCookie(vencido))).status
+    ).toBe(401);
+
+    const agent = await iniciarSesion(user.email);
+    expect((await agent.get('/api/menores')).status).toBe(200);
   });
 
   test('POST /api/auth/actividad mantiene abierta la sesión', async () => {
     const user = await crearUsuario({ rol: ROLES.ADMIN });
-    const anterior = tokenEmitidoHace(user, 3 * HORA);
+    const anterior = tokenEmitidoHace(user, 3 * MINUTO);
     const res = await request(app)
       .post('/api/auth/actividad')
       .set('Cookie', conCookie(anterior));
