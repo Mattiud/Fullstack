@@ -30,3 +30,8 @@ claude.md
 Claude outputs/
 .impeccable/
 .claude/
+
+# Documentos de referencia (solo locales)
+DESIGN.md
+PRODUCT.md
+docs/
